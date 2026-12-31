@@ -83,6 +83,12 @@ class PlannerScreen extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+                        if (completed > 0)
+                          IconButton(
+                            tooltip: 'Reset ${festival.name} checklist',
+                            icon: const Icon(Icons.refresh, size: 20),
+                            onPressed: () => controller.resetChecklistFor(festival),
+                          ),
                         IconButton(
                           tooltip: 'Add activity to ${festival.name}',
                           icon: const Icon(Icons.add_circle_outline),

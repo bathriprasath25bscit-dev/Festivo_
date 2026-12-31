@@ -16,6 +16,27 @@ class FestivalDetailScreen extends StatelessWidget {
   final Festival festival;
   final FestivoController controller;
 
+  Future<void> _showChecklistDialog(
+    BuildContext context, {
+    ChecklistTask? existing,
+  }) async {
+    final isEditing = existing != null;
+    final result = await showDialog<String>(
+      context: context,
+      builder: (_) => _ChecklistItemDialog(
+        title: isEditing ? 'Edit Checklist Item' : 'Add Checklist Item',
+        initialValue: existing?.title ?? '',
+        confirmLabel: isEditing ? 'Save' : 'Add',
+      ),
+    );
+    if (result == null || result.trim().isEmpty) return;
+    if (isEditing) {
+      await controller.editActivity(festival.id, existing.id, result);
+    } else {
+      await controller.addActivity(festival.id, result);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -225,25 +246,64 @@ class FestivalDetailScreen extends StatelessWidget {
                         const SizedBox(height: 12),
                         _SectionCard(
                           title: 'Planning Checklist ($completed/$total completed)',
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (completed > 0)
+                                TextButton(
+                                  onPressed: () => controller.resetChecklistFor(festival),
+                                  child: const Text('Reset'),
+                                ),
+                              IconButton(
+                                tooltip: 'Add checklist item',
+                                icon: const Icon(Icons.add_circle_outline),
+                                onPressed: () => _showChecklistDialog(context),
+                              ),
+                            ],
+                          ),
                           child: Column(
                             children: [
                               LinearProgressIndicator(
-                                value: total == 0 ? 0 : completed / total,
+                                value: controller.completionProgressFor(festival),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               const SizedBox(height: 8),
                               for (final task in tasks)
-                                CheckboxListTile(
-                                  contentPadding: EdgeInsets.zero,
-                                  dense: true,
-                                  value: controller.isTaskCompleted(task.id),
-                                  title: Text(
-                                    task.title,
-                                    style: TextStyle(
-                                      color: colors.onSurface,
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: CheckboxListTile(
+                                        contentPadding: EdgeInsets.zero,
+                                        dense: true,
+                                        value: controller.isTaskCompleted(task.id),
+                                        title: Text(
+                                          task.title,
+                                          style: TextStyle(
+                                            color: colors.onSurface,
+                                          ),
+                                        ),
+                                        onChanged: (_) => controller.toggleTask(task.id),
+                                      ),
                                     ),
-                                  ),
-                                  onChanged: (_) => controller.toggleTask(task.id),
+                                    if (task.isCustom) ...[
+                                      IconButton(
+                                        tooltip: 'Edit ${task.title}',
+                                        icon: const Icon(Icons.edit_outlined, size: 18),
+                                        onPressed: () => _showChecklistDialog(
+                                          context,
+                                          existing: task,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Delete ${task.title}',
+                                        icon: const Icon(Icons.delete_outline, size: 18),
+                                        onPressed: () => controller.deleteActivity(
+                                          festival.id,
+                                          task.id,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                             ],
                           ),
@@ -299,10 +359,15 @@ class _MetaPill extends StatelessWidget {
 }
 
 class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.title, required this.child});
+  const _SectionCard({
+    required this.title,
+    required this.child,
+    this.trailing,
+  });
 
   final String title;
   final Widget child;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -313,15 +378,79 @@ class _SectionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                ?trailing,
+              ],
             ),
             const SizedBox(height: 10),
             child,
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ChecklistItemDialog extends StatefulWidget {
+  const _ChecklistItemDialog({
+    required this.title,
+    required this.initialValue,
+    required this.confirmLabel,
+  });
+
+  final String title;
+  final String initialValue;
+  final String confirmLabel;
+
+  @override
+  State<_ChecklistItemDialog> createState() => _ChecklistItemDialogState();
+}
+
+class _ChecklistItemDialogState extends State<_ChecklistItemDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: const InputDecoration(
+          labelText: 'Checklist item',
+          hintText: 'e.g., Arrange brass kuthuvilakku',
+        ),
+        onSubmitted: (value) => Navigator.of(context).pop(value),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: Text(widget.confirmLabel),
+        ),
+      ],
     );
   }
 }

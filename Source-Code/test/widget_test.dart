@@ -376,4 +376,45 @@ void main() {
     expect(find.text('Prepare rice flour kolam'), findsNothing);
     expect(find.text('0/4 done'), findsOneWidget);
   });
+
+  testWidgets('Festival detail checklist supports adding custom items and resetting completion',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const FestivoApp());
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Festivals')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Thai Pongal').first);
+    await tester.pumpAndSettle();
+
+    final addBtn = find.byTooltip('Add checklist item');
+    await tester.ensureVisible(addBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(addBtn);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Polish brass lamp');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Planning Checklist (0/5 completed)'), findsOneWidget);
+
+    final newTask = find.text('Polish brass lamp');
+    await tester.ensureVisible(newTask);
+    await tester.tap(newTask);
+    await tester.pumpAndSettle();
+    expect(find.text('Planning Checklist (1/5 completed)'), findsOneWidget);
+
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(find.text('Planning Checklist (0/5 completed)'), findsOneWidget);
+  });
 }

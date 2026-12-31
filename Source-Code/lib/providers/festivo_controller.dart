@@ -125,6 +125,21 @@ class FestivoController extends ChangeNotifier {
   int completedCountFor(Festival festival) =>
       tasksFor(festival).where((task) => _completedTaskIds.contains(task.id)).length;
 
+  double completionProgressFor(Festival festival) {
+    final tasks = tasksFor(festival);
+    if (tasks.isEmpty) return 0;
+    return completedCountFor(festival) / tasks.length;
+  }
+
+  Future<void> resetChecklistFor(Festival festival) async {
+    final taskIds = tasksFor(festival).map((t) => t.id).toSet();
+    final updated = Set<String>.from(_completedTaskIds)..removeAll(taskIds);
+    if (updated.length == _completedTaskIds.length) return;
+    _completedTaskIds = updated;
+    notifyListeners();
+    await _storage.saveCompletedTaskIds(updated);
+  }
+
   Future<void> toggleTask(String taskId) async {
     final updated = Set<String>.from(_completedTaskIds);
     if (updated.contains(taskId)) {
