@@ -8,6 +8,7 @@ import 'screens/home_screen.dart';
 import 'screens/planner_screen.dart';
 import 'screens/profile_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/festival_image.dart';
 import 'widgets/responsive_layout.dart';
 
 /// Root widget for the Festivo Tamil festivals application.
@@ -21,11 +22,21 @@ class FestivoApp extends StatefulWidget {
 class _FestivoAppState extends State<FestivoApp> {
   final FestivoController _controller = FestivoController();
   int _selectedIndex = 0;
+  bool _imagesPrecached = false;
 
   @override
   void initState() {
     super.initState();
     _controller.init();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_imagesPrecached) {
+      _imagesPrecached = true;
+      FestivalImageCache.precacheAll(context);
+    }
   }
 
   @override

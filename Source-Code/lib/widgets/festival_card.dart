@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/festival.dart';
 import '../theme/app_theme.dart';
+import 'festival_image.dart';
 
 /// Displays a summary card with banner image for a Tamil festival.
 class FestivalCard extends StatelessWidget {
@@ -41,17 +42,7 @@ class FestivalCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    festival.imageAsset,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [festivo.heroGradientStart, festivo.heroGradientEnd],
-                        ),
-                      ),
-                    ),
-                  ),
+                  FestivalImage(festival: festival),
                   Positioned(
                     left: 12,
                     top: 10,

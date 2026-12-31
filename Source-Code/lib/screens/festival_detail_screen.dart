@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/festival.dart';
 import '../providers/festivo_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/festival_image.dart';
 import '../widgets/responsive_layout.dart';
 
 /// Detailed view of a festival's banner image, metadata, significance, traditions, guide, and checklist.
@@ -87,16 +88,10 @@ class FestivalDetailScreen extends StatelessWidget {
                   background: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.asset(
-                        festival.imageAsset,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [festivo.heroGradientStart, festivo.heroGradientEnd],
-                            ),
-                          ),
-                        ),
+                      FestivalImage(
+                        festival: festival,
+                        cacheWidth: 1200,
+                        cacheHeight: 540,
                       ),
                       DecoratedBox(
                         decoration: BoxDecoration(
