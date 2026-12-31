@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [19a22db] - 2026-12-31 13:24:00 IST
+
+- **Progression**: `a7d59c0` --> `b9989d8` --> `19a22db`
+- **Old Commit Hash**: `a7d59c0`
+- **New Commit Hash**: `19a22db`
+- **Timestamp (IST)**: `2026-12-31 13:24:00 IST`
+- **Commit Message**: `feat(countdown): display accurate yearly countdowns and upcoming/completed status`
+
+### Progression Summary
+Updated CountdownCard with FestivalStatus (Happening Now, Upcoming, Next Year) and formatted target year date labels.
+Updated HomeScreen to display accurate configured-date countdowns, upcoming occurrences, and a Completed in <Year> section for observed festivals.
+Added Ongoing/Upcoming/Completed status indicators in CalendarScreen and widget tests in widget_test.dart (flutter analyze: 0 issues, 13/13 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit completes the countdown UI half of Prompt 9.
+
+---
+
 ## [a7d59c0] - 2026-12-31 13:20:00 IST
 
 - **Progression**: `5c86db7` --> `ce5f019` --> `a7d59c0`
