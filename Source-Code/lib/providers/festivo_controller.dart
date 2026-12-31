@@ -2,9 +2,10 @@ import 'package:flutter/foundation.dart';
 
 import '../models/festival.dart';
 import '../services/checklist_storage_service.dart';
+import '../services/festival_calendar_service.dart';
 import '../services/festival_repository.dart';
 
-/// Manages festival filtering, search, and checklist completion state.
+/// Manages festival search, filtering, and checklist completion state.
 class FestivoController extends ChangeNotifier {
   FestivoController({ChecklistStorageService? storage})
       : _storage = storage ?? ChecklistStorageService();
@@ -18,6 +19,7 @@ class FestivoController extends ChangeNotifier {
 
   String get selectedCategory => _selectedCategory;
   String get searchQuery => _searchQuery;
+  bool get hasActiveSearch => _searchQuery.trim().isNotEmpty;
   bool get isInitialized => _initialized;
 
   List<Festival> get allFestivals => FestivalRepository.festivals;
@@ -29,9 +31,12 @@ class FestivoController extends ChangeNotifier {
           _selectedCategory == 'All' || festival.category == _selectedCategory;
       if (!matchesCategory) return false;
       if (query.isEmpty) return true;
+      final englishMonth =
+          FestivalCalendarService.monthNames[festival.month - 1].toLowerCase();
       return festival.name.toLowerCase().contains(query) ||
           festival.tamilName.toLowerCase().contains(query) ||
           festival.tamilMonth.toLowerCase().contains(query) ||
+          englishMonth.contains(query) ||
           festival.shortDescription.toLowerCase().contains(query);
     }).toList();
   }
@@ -53,6 +58,10 @@ class FestivoController extends ChangeNotifier {
     if (_searchQuery == query) return;
     _searchQuery = query;
     notifyListeners();
+  }
+
+  void clearSearch() {
+    setSearchQuery('');
   }
 
   bool isTaskCompleted(String taskId) => _completedTaskIds.contains(taskId);

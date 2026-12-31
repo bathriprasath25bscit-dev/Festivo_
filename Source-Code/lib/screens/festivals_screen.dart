@@ -110,10 +110,48 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                   ),
                 ),
                 if (festivals.isEmpty)
-                  const SliverFillRemaining(
+                  SliverFillRemaining(
                     hasScrollBody: false,
                     child: Center(
-                      child: Text('No festivals match your search.'),
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.search_off_rounded,
+                              size: 48,
+                              color: colors.onSurfaceVariant,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'No festivals found',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Try another festival name or month.',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                            if (widget.controller.hasActiveSearch) ...[
+                              const SizedBox(height: 14),
+                              FilledButton.tonalIcon(
+                                onPressed: () {
+                                  _searchController.clear();
+                                  widget.controller.clearSearch();
+                                },
+                                icon: const Icon(Icons.clear),
+                                label: const Text('Clear Search'),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
                     ),
                   )
                 else if (columns == 1)

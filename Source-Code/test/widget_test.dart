@@ -241,4 +241,34 @@ void main() {
     );
     expect(find.text('Completed in ${now.year}'), findsOneWidget);
   });
+
+  testWidgets('Search handles festival name, English month, empty state, and Clear Search',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const FestivoApp());
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Festivals')));
+    await tester.pumpAndSettle();
+
+    // Search by English month name
+    await tester.enterText(find.byType(TextField), 'October');
+    await tester.pumpAndSettle();
+    expect(find.text('2 shown'), findsOneWidget);
+
+    // Search with no results triggers empty state + Clear Search button
+    await tester.enterText(find.byType(TextField), 'ZzzUnknown');
+    await tester.pumpAndSettle();
+    expect(find.text('No festivals found'), findsOneWidget);
+
+    await tester.tap(find.text('Clear Search'));
+    await tester.pumpAndSettle();
+    expect(find.text('10 shown'), findsOneWidget);
+  });
 }
