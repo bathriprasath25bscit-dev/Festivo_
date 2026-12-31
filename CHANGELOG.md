@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f7c2c09] - 2026-12-31 12:31:00 IST
+
+- **Progression**: `035aa52` --> `7b4fe7c` --> `f7c2c09`
+- **Old Commit Hash**: `035aa52`
+- **New Commit Hash**: `f7c2c09`
+- **Timestamp (IST)**: `2026-12-31 12:31:00 IST`
+- **Commit Message**: `test(nav): add navigation and routing tests for 5 tabs and detail route`
+
+### Progression Summary
+Added widget and unit tests in widget_test.dart covering all 5 tabs (Home, Festivals, Calendar, Activities, Profile) on compact NavigationBar and wide NavigationRail.
+Tested Home quick-action tab switching, FestivalDetailScreen push/pop navigation, and AppRoutes.onGenerateRoute resolution.
+Fixed a 25px header row overflow in FestivalCard discovered during testing (flutter analyze: 0 issues, 3/3 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) records Prompt 3 asking to ensure navigation works correctly and commit navigation and routing tests separately.
+The newest 1-byte log 2026-12-31__12-03-04.log contains no additional keystrokes.
+This commit completes the routing tests half of Prompt 3.
+
+---
+
 ## [035aa52] - 2026-12-31 12:27:00 IST
 
 - **Progression**: `e8ac310` --> `812cc74` --> `035aa52`
