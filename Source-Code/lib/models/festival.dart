@@ -1,4 +1,25 @@
-/// Represents a Tamil festival with its cultural context and planning guide.
+/// Structured categories for Tamil festivals.
+enum FestivalCategory {
+  harvest('Harvest', 'அறுவடை'),
+  newYear('New Year', 'புத்தாண்டு'),
+  lights('Lights', 'தீபத் திருநாள்'),
+  devotional('Devotional', 'பக்தி'),
+  cultural('Cultural', 'கலாச்சாரம்');
+
+  const FestivalCategory(this.label, this.tamilLabel);
+
+  final String label;
+  final String tamilLabel;
+
+  static FestivalCategory fromLabel(String label) {
+    return FestivalCategory.values.firstWhere(
+      (c) => c.label.toLowerCase() == label.trim().toLowerCase(),
+      orElse: () => FestivalCategory.cultural,
+    );
+  }
+}
+
+/// Represents a Tamil festival with its cultural context, dates, traditions, and planning guide.
 class Festival {
   const Festival({
     required this.id,
@@ -9,6 +30,8 @@ class Festival {
     required this.category,
     required this.month,
     required this.day,
+    this.durationDays = 1,
+    this.region = 'Tamil Nadu & Global Diaspora',
     required this.shortDescription,
     required this.significance,
     required this.traditions,
@@ -24,11 +47,15 @@ class Festival {
   final String category;
   final int month;
   final int day;
+  final int durationDays;
+  final String region;
   final String shortDescription;
   final String significance;
   final List<String> traditions;
   final List<String> guideSteps;
   final List<ChecklistTask> checklist;
+
+  FestivalCategory get categoryType => FestivalCategory.fromLabel(category);
 
   /// Computes the next occurrence on or after [reference] (local date).
   DateTime nextOccurrence(DateTime reference) {
@@ -45,6 +72,47 @@ class Festival {
     final today = DateTime(reference.year, reference.month, reference.day);
     return nextOccurrence(today).difference(today).inDays;
   }
+
+  Map<String, Object?> toMap() => {
+        'id': id,
+        'name': name,
+        'tamilName': tamilName,
+        'dateLabel': dateLabel,
+        'tamilMonth': tamilMonth,
+        'category': category,
+        'month': month,
+        'day': day,
+        'durationDays': durationDays,
+        'region': region,
+        'shortDescription': shortDescription,
+        'significance': significance,
+        'traditions': traditions,
+        'guideSteps': guideSteps,
+        'checklist': checklist.map((t) => t.toMap()).toList(),
+      };
+
+  factory Festival.fromMap(Map<String, Object?> map) {
+    final rawChecklist = (map['checklist'] as List<dynamic>? ?? const []);
+    return Festival(
+      id: map['id']! as String,
+      name: map['name']! as String,
+      tamilName: map['tamilName']! as String,
+      dateLabel: map['dateLabel']! as String,
+      tamilMonth: map['tamilMonth']! as String,
+      category: map['category']! as String,
+      month: map['month']! as int,
+      day: map['day']! as int,
+      durationDays: (map['durationDays'] as int?) ?? 1,
+      region: (map['region'] as String?) ?? 'Tamil Nadu & Global Diaspora',
+      shortDescription: map['shortDescription']! as String,
+      significance: map['significance']! as String,
+      traditions: List<String>.from(map['traditions']! as List<dynamic>),
+      guideSteps: List<String>.from(map['guideSteps']! as List<dynamic>),
+      checklist: rawChecklist
+          .map((e) => ChecklistTask.fromMap(Map<String, Object?>.from(e as Map)))
+          .toList(),
+    );
+  }
 }
 
 /// A single actionable planning task for a festival.
@@ -56,4 +124,14 @@ class ChecklistTask {
 
   final String id;
   final String title;
+
+  Map<String, Object?> toMap() => {
+        'id': id,
+        'title': title,
+      };
+
+  factory ChecklistTask.fromMap(Map<String, Object?> map) => ChecklistTask(
+        id: map['id']! as String,
+        title: map['title']! as String,
+      );
 }
