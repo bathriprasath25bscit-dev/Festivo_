@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [37e29b6] - 2026-12-31 13:59:00 IST
+
+- **Progression**: `11e707b` --> `72253ac` --> `37e29b6`
+- **Old Commit Hash**: `11e707b`
+- **New Commit Hash**: `37e29b6`
+- **Timestamp (IST)**: `2026-12-31 13:59:00 IST`
+- **Commit Message**: `feat(checklist): support customizable festival checklists and reset actions`
+
+### Progression Summary
+Added completionProgressFor() and resetChecklistFor() to FestivoController for per-festival checklist management.
+Enhanced FestivalDetailScreen with inline Add, Edit, Delete, and Reset checklist actions, and added a per-festival Reset button to PlannerScreen.
+Added widget tests in widget_test.dart verifying adding custom checklist items and resetting completion on FestivalDetailScreen (flutter analyze: 0 issues, 20/20 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit fulfills the checklist half of Prompt 13 separately from progress tracking.
+
+---
+
 ## [11e707b] - 2026-12-31 13:54:00 IST
 
 - **Progression**: `e9f1007` --> `9e3916b` --> `11e707b`
