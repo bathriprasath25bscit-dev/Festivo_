@@ -2,11 +2,13 @@ import 'package:flutter/foundation.dart';
 
 import '../models/festival.dart';
 import '../models/reminder_settings.dart';
+import '../models/user_profile.dart';
 import '../services/checklist_storage_service.dart';
 import '../services/favorites_storage_service.dart';
 import '../services/festival_calendar_service.dart';
 import '../services/festival_repository.dart';
 import '../services/notification_service.dart';
+import '../services/profile_storage_service.dart';
 import '../services/reminder_storage_service.dart';
 
 /// Manages festival search, filtering, favorites, checklists, and notification reminders.
@@ -15,15 +17,18 @@ class FestivoController extends ChangeNotifier {
     ChecklistStorageService? storage,
     FavoritesStorageService? favoritesStorage,
     ReminderStorageService? reminderStorage,
+    ProfileStorageService? profileStorage,
     NotificationService? notificationService,
   })  : _storage = storage ?? ChecklistStorageService(),
         _favoritesStorage = favoritesStorage ?? FavoritesStorageService(),
         _reminderStorage = reminderStorage ?? ReminderStorageService(),
+        _profileStorage = profileStorage ?? ProfileStorageService(),
         _notifications = notificationService ?? NotificationService();
 
   final ChecklistStorageService _storage;
   final FavoritesStorageService _favoritesStorage;
   final ReminderStorageService _reminderStorage;
+  final ProfileStorageService _profileStorage;
   final NotificationService _notifications;
 
   String _selectedCategory = 'All';
@@ -34,6 +39,7 @@ class FestivoController extends ChangeNotifier {
   Set<String> _favoriteIds = <String>{};
   ReminderSettings _reminderSettings = const ReminderSettings();
   List<UserReminder> _userReminders = const [];
+  UserProfile _userProfile = const UserProfile();
   bool _initialized = false;
   int _nextTaskSeq = 1;
   int _nextReminderSeq = 1;
@@ -55,6 +61,7 @@ class FestivoController extends ChangeNotifier {
 
   ReminderSettings get reminderSettings => _reminderSettings;
   List<UserReminder> get userReminders => List.unmodifiable(_userReminders);
+  UserProfile get userProfile => _userProfile;
   NotificationPermissionStatus get notificationPermission =>
       _notifications.permissionStatus;
 
@@ -85,9 +92,25 @@ class FestivoController extends ChangeNotifier {
     _favoriteIds = await _favoritesStorage.loadFavoriteIds();
     _reminderSettings = await _reminderStorage.loadSettings();
     _userReminders = await _reminderStorage.loadUserReminders();
+    _userProfile = await _profileStorage.loadProfile();
     await _notifications.initialize();
     _initialized = true;
     notifyListeners();
+  }
+
+  Future<void> updateProfile({
+    String? displayName,
+    String? region,
+    String? preferredCategory,
+  }) async {
+    final trimmedName = displayName?.trim();
+    _userProfile = _userProfile.copyWith(
+      displayName: (trimmedName != null && trimmedName.isNotEmpty) ? trimmedName : null,
+      region: region,
+      preferredCategory: preferredCategory,
+    );
+    notifyListeners();
+    await _profileStorage.saveProfile(_userProfile);
   }
 
   Future<NotificationPermissionStatus> requestNotificationPermission() async {

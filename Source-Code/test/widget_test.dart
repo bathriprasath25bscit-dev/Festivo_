@@ -471,4 +471,30 @@ void main() {
 
     expect(find.text('Buy clay lamps'), findsOneWidget);
   });
+
+  testWidgets('Profile allows editing display name and cultural preferences without sign-in',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const FestivoApp());
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Festivo Explorer'), findsOneWidget);
+    await tester.tap(find.byTooltip('Edit profile'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Bathri');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bathri'), findsOneWidget);
+  });
 }

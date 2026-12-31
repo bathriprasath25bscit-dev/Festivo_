@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../models/reminder_settings.dart';
+import '../models/user_profile.dart';
 import '../providers/festivo_controller.dart';
 import '../services/festival_calendar_service.dart';
 import '../services/festival_repository.dart';
@@ -16,6 +17,19 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.controller});
 
   final FestivoController controller;
+
+  Future<void> _showEditProfileDialog(BuildContext context) async {
+    final result = await showDialog<UserProfile>(
+      context: context,
+      builder: (_) => _EditProfileDialog(initial: controller.userProfile),
+    );
+    if (result == null) return;
+    await controller.updateProfile(
+      displayName: result.displayName,
+      region: result.region,
+      preferredCategory: result.preferredCategory,
+    );
+  }
 
   Future<void> _showAddReminderDialog(BuildContext context) async {
     final result = await showDialog<({String festivalId, String title, int daysFromNow})>(
@@ -82,16 +96,24 @@ class ProfileScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Festivo Explorer', style: theme.textTheme.titleMedium),
+                          Text(
+                            controller.userProfile.displayName,
+                            style: theme.textTheme.titleMedium,
+                          ),
                           const SizedBox(height: 4),
                           Text(
-                            'Celebrating Tamil traditions & seasonal heritage',
+                            '${controller.userProfile.region} • Focus: ${controller.userProfile.preferredCategory}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colors.onSurfaceVariant,
                             ),
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Edit profile',
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed: () => _showEditProfileDialog(context),
                     ),
                   ],
                 ),
@@ -347,6 +369,97 @@ class _AddReminderDialogState extends State<_AddReminderDialog> {
             daysFromNow: _daysFromNow,
           )),
           child: const Text('Schedule'),
+        ),
+      ],
+    );
+  }
+}
+
+class _EditProfileDialog extends StatefulWidget {
+  const _EditProfileDialog({required this.initial});
+
+  final UserProfile initial;
+
+  @override
+  State<_EditProfileDialog> createState() => _EditProfileDialogState();
+}
+
+class _EditProfileDialogState extends State<_EditProfileDialog> {
+  late final TextEditingController _nameController;
+  late String _region;
+  late String _preferredCategory;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.initial.displayName);
+    _region = widget.initial.region;
+    _preferredCategory = widget.initial.preferredCategory;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit Profile'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _nameController,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Display name',
+              hintText: 'Your name',
+            ),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            initialValue: _region,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Region'),
+            items: [
+              for (final region in UserProfile.regionOptions)
+                DropdownMenuItem(value: region, child: Text(region)),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => _region = value);
+            },
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            initialValue: _preferredCategory,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Preferred category'),
+            items: [
+              for (final category in FestivalRepository.categories)
+                DropdownMenuItem(value: category, child: Text(category)),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => _preferredCategory = value);
+            },
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(
+            UserProfile(
+              displayName: _nameController.text,
+              region: _region,
+              preferredCategory: _preferredCategory,
+            ),
+          ),
+          child: const Text('Save'),
         ),
       ],
     );

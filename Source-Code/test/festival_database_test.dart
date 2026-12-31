@@ -127,4 +127,27 @@ void main() {
     expect(controller.overallProgress, greaterThan(0));
     controller.dispose();
   });
+
+  test('FestivoController updates and persists local user profile without registration', () async {
+    SharedPreferences.setMockInitialValues({});
+    final first = FestivoController();
+    await first.init();
+    expect(first.userProfile.displayName, 'Festivo Explorer');
+
+    await first.updateProfile(
+      displayName: 'Bathri',
+      region: 'Singapore',
+      preferredCategory: 'Harvest',
+    );
+    expect(first.userProfile.displayName, 'Bathri');
+    expect(first.userProfile.region, 'Singapore');
+    first.dispose();
+
+    final second = FestivoController();
+    await second.init();
+    expect(second.userProfile.displayName, 'Bathri');
+    expect(second.userProfile.region, 'Singapore');
+    expect(second.userProfile.preferredCategory, 'Harvest');
+    second.dispose();
+  });
 }
