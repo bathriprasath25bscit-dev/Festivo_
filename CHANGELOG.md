@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a7d59c0] - 2026-12-31 13:20:00 IST
+
+- **Progression**: `5c86db7` --> `ce5f019` --> `a7d59c0`
+- **Old Commit Hash**: `5c86db7`
+- **New Commit Hash**: `a7d59c0`
+- **Timestamp (IST)**: `2026-12-31 13:20:00 IST`
+- **Commit Message**: `feat(dates): add yearly date calculations and completed/upcoming status helpers`
+
+### Progression Summary
+Added FestivalStatus enum (ongoing, upcoming, completed) and yearly occurrenceForYear, endDateForYear, isOngoingOn, isCompletedInYear, and statusOn helpers to Festival.
+Added upcomingInYear, completedInYear, and formatShortDate helpers to FestivalCalendarService.
+Added unit tests in calendar_service_test.dart covering multi-day ongoing festivals, upcoming countdowns, and completed-year rollovers (flutter analyze: 0 issues, 12/12 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit fulfills the date calculations half of Prompt 9 separately from the countdown UI.
+
+---
+
 ## [5c86db7] - 2026-12-31 13:15:00 IST
 
 - **Progression**: `ef046e2` --> `99ad50b` --> `5c86db7`
