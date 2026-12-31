@@ -1,21 +1,30 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/festival.dart';
+import '../models/reminder_settings.dart';
 import '../services/checklist_storage_service.dart';
 import '../services/favorites_storage_service.dart';
 import '../services/festival_calendar_service.dart';
 import '../services/festival_repository.dart';
+import '../services/notification_service.dart';
+import '../services/reminder_storage_service.dart';
 
-/// Manages festival search, filtering, favorites, and preparation activity checklists.
+/// Manages festival search, filtering, favorites, checklists, and notification reminders.
 class FestivoController extends ChangeNotifier {
   FestivoController({
     ChecklistStorageService? storage,
     FavoritesStorageService? favoritesStorage,
+    ReminderStorageService? reminderStorage,
+    NotificationService? notificationService,
   })  : _storage = storage ?? ChecklistStorageService(),
-        _favoritesStorage = favoritesStorage ?? FavoritesStorageService();
+        _favoritesStorage = favoritesStorage ?? FavoritesStorageService(),
+        _reminderStorage = reminderStorage ?? ReminderStorageService(),
+        _notifications = notificationService ?? NotificationService();
 
   final ChecklistStorageService _storage;
   final FavoritesStorageService _favoritesStorage;
+  final ReminderStorageService _reminderStorage;
+  final NotificationService _notifications;
 
   String _selectedCategory = 'All';
   int? _selectedMonth;
@@ -23,8 +32,11 @@ class FestivoController extends ChangeNotifier {
   Set<String> _completedTaskIds = <String>{};
   Map<String, List<ChecklistTask>> _customTasksByFestival = {};
   Set<String> _favoriteIds = <String>{};
+  ReminderSettings _reminderSettings = const ReminderSettings();
+  List<UserReminder> _userReminders = const [];
   bool _initialized = false;
   int _nextTaskSeq = 1;
+  int _nextReminderSeq = 1;
 
   String get selectedCategory => _selectedCategory;
   int? get selectedMonth => _selectedMonth;
@@ -40,6 +52,11 @@ class FestivoController extends ChangeNotifier {
 
   List<Festival> get favoriteFestivals =>
       allFestivals.where((festival) => _favoriteIds.contains(festival.id)).toList();
+
+  ReminderSettings get reminderSettings => _reminderSettings;
+  List<UserReminder> get userReminders => List.unmodifiable(_userReminders);
+  NotificationPermissionStatus get notificationPermission =>
+      _notifications.permissionStatus;
 
   List<Festival> get filteredFestivals {
     final query = _searchQuery.trim().toLowerCase();
@@ -66,8 +83,118 @@ class FestivoController extends ChangeNotifier {
     _completedTaskIds = await _storage.loadCompletedTaskIds();
     _customTasksByFestival = await _storage.loadCustomTasksByFestival();
     _favoriteIds = await _favoritesStorage.loadFavoriteIds();
+    _reminderSettings = await _reminderStorage.loadSettings();
+    _userReminders = await _reminderStorage.loadUserReminders();
+    await _notifications.initialize();
     _initialized = true;
     notifyListeners();
+  }
+
+  Future<NotificationPermissionStatus> requestNotificationPermission() async {
+    final status = await _notifications.requestPermission();
+    notifyListeners();
+    if (status == NotificationPermissionStatus.granted && _reminderSettings.enabled) {
+      await rescheduleReminders();
+    }
+    return status;
+  }
+
+  Future<void> updateReminderSettings({
+    bool? enabled,
+    int? daysBefore,
+    int? hour,
+    int? minute,
+  }) async {
+    _reminderSettings = _reminderSettings.copyWith(
+      enabled: enabled,
+      daysBefore: daysBefore,
+      hour: hour,
+      minute: minute,
+    );
+    notifyListeners();
+    await _reminderStorage.saveSettings(_reminderSettings);
+    await rescheduleReminders();
+  }
+
+  Future<void> addUserReminder({
+    required String festivalId,
+    required String title,
+    required DateTime scheduledAt,
+  }) async {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) return;
+    final reminder = UserReminder(
+      id: 'rem_${festivalId}_${DateTime.now().microsecondsSinceEpoch}_${_nextReminderSeq++}',
+      festivalId: festivalId,
+      title: trimmed,
+      scheduledAt: scheduledAt,
+    );
+    _userReminders = [..._userReminders, reminder];
+    notifyListeners();
+    await _reminderStorage.saveUserReminders(_userReminders);
+    if (_reminderSettings.enabled) {
+      final festival = FestivalRepository.byId(festivalId);
+      await _notifications.scheduleReminder(
+        id: reminder.notificationId,
+        title: festival != null ? '${festival.name} Reminder' : 'Festivo Reminder',
+        body: reminder.title,
+        scheduledAt: reminder.scheduledAt,
+      );
+    }
+  }
+
+  Future<void> deleteUserReminder(String reminderId) async {
+    final target = _userReminders.where((r) => r.id == reminderId).firstOrNull;
+    _userReminders = _userReminders.where((r) => r.id != reminderId).toList();
+    notifyListeners();
+    await _reminderStorage.saveUserReminders(_userReminders);
+    if (target != null) {
+      await _notifications.cancelReminder(target.notificationId);
+    }
+  }
+
+  Future<void> rescheduleReminders({DateTime? reference}) async {
+    await _notifications.cancelAllReminders();
+    if (!_reminderSettings.enabled) return;
+
+    final now = reference ?? DateTime.now();
+    for (var i = 0; i < allFestivals.length; i++) {
+      final festival = allFestivals[i];
+      final occurrence = festival.nextOccurrence(now);
+      final targetDay = occurrence.subtract(Duration(days: _reminderSettings.daysBefore));
+      final scheduledAt = DateTime(
+        targetDay.year,
+        targetDay.month,
+        targetDay.day,
+        _reminderSettings.hour,
+        _reminderSettings.minute,
+      );
+      if (scheduledAt.isAfter(now)) {
+        final leadText = _reminderSettings.daysBefore == 0
+            ? 'is today'
+            : _reminderSettings.daysBefore == 1
+                ? 'is tomorrow'
+                : 'is in ${_reminderSettings.daysBefore} days';
+        await _notifications.scheduleReminder(
+          id: 1000 + i,
+          title: '${festival.name} $leadText',
+          body: '${festival.tamilName} • ${festival.shortDescription}',
+          scheduledAt: scheduledAt,
+        );
+      }
+    }
+
+    for (final reminder in _userReminders) {
+      if (reminder.scheduledAt.isAfter(now)) {
+        final festival = FestivalRepository.byId(reminder.festivalId);
+        await _notifications.scheduleReminder(
+          id: reminder.notificationId,
+          title: festival != null ? '${festival.name} Reminder' : 'Festivo Reminder',
+          body: reminder.title,
+          scheduledAt: reminder.scheduledAt,
+        );
+      }
+    }
   }
 
   void setCategory(String category) {

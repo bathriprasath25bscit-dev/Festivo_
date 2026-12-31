@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:festivo/providers/festivo_controller.dart';
 import 'package:festivo/services/notification_service.dart';
 
 class _FakeNotificationBackend implements NotificationBackend {
@@ -81,5 +83,35 @@ void main() {
     await service.cancelAllReminders();
     expect(backend.clearedAll, isTrue);
     expect(backend.scheduled, isEmpty);
+  });
+
+  test('FestivoController schedules configurable festival and user reminders', () async {
+    SharedPreferences.setMockInitialValues({});
+    final backend = _FakeNotificationBackend();
+    final service = NotificationService(backend: backend);
+    final controller = FestivoController(notificationService: service);
+
+    await controller.init();
+    await controller.requestNotificationPermission();
+    expect(controller.notificationPermission, NotificationPermissionStatus.granted);
+    expect(backend.scheduled.length, controller.allFestivals.length);
+
+    // Update lead time and reminder hour
+    await controller.updateReminderSettings(daysBefore: 3, hour: 18, minute: 0);
+    expect(controller.reminderSettings.daysBefore, 3);
+    expect(controller.reminderSettings.hour, 18);
+    expect(backend.scheduled.length, controller.allFestivals.length);
+
+    // Add and delete a custom user reminder
+    await controller.addUserReminder(
+      festivalId: 'pongal',
+      title: 'Buy sugarcane',
+      scheduledAt: DateTime.now().add(const Duration(days: 2)),
+    );
+    expect(controller.userReminders.length, 1);
+
+    await controller.deleteUserReminder(controller.userReminders.first.id);
+    expect(controller.userReminders, isEmpty);
+    controller.dispose();
   });
 }

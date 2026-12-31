@@ -1,17 +1,44 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../models/reminder_settings.dart';
 import '../providers/festivo_controller.dart';
+import '../services/festival_calendar_service.dart';
+import '../services/festival_repository.dart';
+import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/checklist_progress_card.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/section_header.dart';
 
-/// User profile and celebration planning summary screen.
+/// User profile, preparation progress, and configurable festival notification reminders.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.controller});
 
   final FestivoController controller;
+
+  Future<void> _showAddReminderDialog(BuildContext context) async {
+    final result = await showDialog<({String festivalId, String title, int daysFromNow})>(
+      context: context,
+      builder: (_) => const _AddReminderDialog(),
+    );
+    if (result == null || result.title.trim().isEmpty) return;
+
+    final now = DateTime.now();
+    final target = now.add(Duration(days: result.daysFromNow));
+    final scheduledAt = DateTime(
+      target.year,
+      target.month,
+      target.day,
+      controller.reminderSettings.hour,
+      controller.reminderSettings.minute,
+    );
+    await controller.addUserReminder(
+      festivalId: result.festivalId,
+      title: result.title,
+      scheduledAt: scheduledAt,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +48,12 @@ class ProfileScreen extends StatelessWidget {
 
     final totalTasks = controller.totalTaskCount;
     final completedTasks = controller.totalCompletedCount;
+    final settings = controller.reminderSettings;
+    final permissionLabel = switch (controller.notificationPermission) {
+      NotificationPermissionStatus.granted => 'Allowed',
+      NotificationPermissionStatus.denied => 'Blocked',
+      NotificationPermissionStatus.unknown => 'Not requested',
+    };
 
     return SafeArea(
       child: ResponsiveContainer(
@@ -30,7 +63,7 @@ class ProfileScreen extends StatelessWidget {
           children: [
             const SectionHeader(
               title: 'Cultural Profile',
-              subtitle: 'Your Tamil festival planning progress and app preferences',
+              subtitle: 'Your Tamil festival progress and notification reminders',
             ),
             const SizedBox(height: 16),
             Card(
@@ -73,6 +106,155 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.notifications_active_outlined, color: festivo.kungumam),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Notifications & Reminders',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: controller.requestNotificationPermission,
+                          child: Text(
+                            controller.notificationPermission ==
+                                    NotificationPermissionStatus.granted
+                                ? 'Allowed'
+                                : 'Allow',
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      'Permission: $permissionLabel • Time: ${settings.formattedTime}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Upcoming festival reminders'),
+                      subtitle: const Text('Schedule alerts for upcoming Tamil festivals'),
+                      value: settings.enabled,
+                      onChanged: (value) => controller.updateReminderSettings(enabled: value),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Notify me before festival',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final days in ReminderSettings.leadDayOptions)
+                          ChoiceChip(
+                            label: Text(
+                              days == 0
+                                  ? 'On day'
+                                  : days == 1
+                                      ? '1 day before'
+                                      : '$days days before',
+                            ),
+                            selected: settings.daysBefore == days,
+                            onSelected: (_) =>
+                                controller.updateReminderSettings(daysBefore: days),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Reminder time',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final hour in [8, 12, 18])
+                          ChoiceChip(
+                            label: Text(
+                              ReminderSettings(hour: hour).formattedTime,
+                            ),
+                            selected: settings.hour == hour,
+                            onSelected: (_) =>
+                                controller.updateReminderSettings(hour: hour, minute: 0),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Custom Reminders',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        FilledButton.tonalIcon(
+                          onPressed: () => _showAddReminderDialog(context),
+                          icon: const Icon(Icons.add_alarm, size: 18),
+                          label: const Text('Add Reminder'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    if (controller.userReminders.isEmpty)
+                      Text(
+                        'No custom reminders yet. Add one for shopping, kolam, or temple visits.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      )
+                    else
+                      for (final reminder in controller.userReminders)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(Icons.alarm_outlined, color: festivo.peacockTeal),
+                          title: Text(reminder.title),
+                          subtitle: Text(
+                            '${FestivalRepository.byId(reminder.festivalId)?.name ?? 'Festival'} • ${FestivalCalendarService.formatShortDate(reminder.scheduledAt)}',
+                          ),
+                          trailing: IconButton(
+                            tooltip: 'Delete ${reminder.title}',
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () => controller.deleteUserReminder(reminder.id),
+                          ),
+                        ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
               child: ListTile(
                 leading: Icon(Icons.auto_stories_outlined, color: festivo.peacockTeal),
                 title: const Text(AppConstants.appName),
@@ -82,6 +264,91 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _AddReminderDialog extends StatefulWidget {
+  const _AddReminderDialog();
+
+  @override
+  State<_AddReminderDialog> createState() => _AddReminderDialogState();
+}
+
+class _AddReminderDialogState extends State<_AddReminderDialog> {
+  late final TextEditingController _titleController;
+  String _festivalId = FestivalRepository.festivals.first.id;
+  int _daysFromNow = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Add Festival Reminder'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DropdownButtonFormField<String>(
+            initialValue: _festivalId,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Festival'),
+            items: [
+              for (final festival in FestivalRepository.festivals)
+                DropdownMenuItem(value: festival.id, child: Text(festival.name)),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => _festivalId = value);
+            },
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _titleController,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Reminder note',
+              hintText: 'e.g., Buy fresh flowers & sugarcane',
+            ),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<int>(
+            initialValue: _daysFromNow,
+            decoration: const InputDecoration(labelText: 'When'),
+            items: const [
+              DropdownMenuItem(value: 1, child: Text('Tomorrow')),
+              DropdownMenuItem(value: 3, child: Text('In 3 days')),
+              DropdownMenuItem(value: 7, child: Text('In 7 days')),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => _daysFromNow = value);
+            },
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop((
+            festivalId: _festivalId,
+            title: _titleController.text,
+            daysFromNow: _daysFromNow,
+          )),
+          child: const Text('Schedule'),
+        ),
+      ],
     );
   }
 }

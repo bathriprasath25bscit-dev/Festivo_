@@ -436,5 +436,39 @@ void main() {
     await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
     await tester.pumpAndSettle();
     expect(find.text('Overall Preparation Progress'), findsWidgets);
+    expect(find.text('Notifications & Reminders'), findsOneWidget);
+  });
+
+  testWidgets('Profile configures reminder lead time and adds custom reminder', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const FestivoApp());
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
+    await tester.pumpAndSettle();
+
+    final leadChip = find.widgetWithText(ChoiceChip, '3 days before');
+    await tester.ensureVisible(leadChip);
+    await tester.pumpAndSettle();
+    await tester.tap(leadChip);
+    await tester.pumpAndSettle();
+
+    final addReminderBtn = find.text('Add Reminder');
+    await tester.ensureVisible(addReminderBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(addReminderBtn);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Buy clay lamps');
+    await tester.tap(find.text('Schedule'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Buy clay lamps'), findsOneWidget);
   });
 }

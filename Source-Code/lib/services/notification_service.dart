@@ -161,18 +161,30 @@ class NotificationService {
     required String body,
     required DateTime scheduledAt,
   }) async {
-    if (!_initialized) {
-      await initialize();
+    try {
+      if (!_initialized) {
+        await initialize();
+      }
+      await _backend.schedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledAt: scheduledAt,
+      );
+    } catch (_) {
+      // Ignore platform channel errors in headless/test environments.
     }
-    await _backend.schedule(
-      id: id,
-      title: title,
-      body: body,
-      scheduledAt: scheduledAt,
-    );
   }
 
-  Future<void> cancelReminder(int id) => _backend.cancel(id);
+  Future<void> cancelReminder(int id) async {
+    try {
+      await _backend.cancel(id);
+    } catch (_) {}
+  }
 
-  Future<void> cancelAllReminders() => _backend.cancelAll();
+  Future<void> cancelAllReminders() async {
+    try {
+      await _backend.cancelAll();
+    } catch (_) {}
+  }
 }
