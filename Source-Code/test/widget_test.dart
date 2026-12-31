@@ -157,6 +157,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('4 days'), findsOneWidget);
+    expect(find.text('History & Origins'), findsOneWidget);
+    expect(find.text('Cultural Significance'), findsOneWidget);
+
+    final foodsFinder = find.text('Traditional Food');
+    await tester.ensureVisible(foodsFinder);
+    expect(foodsFinder, findsOneWidget);
+
+    final ritualsFinder = find.text('Rituals');
+    await tester.ensureVisible(ritualsFinder);
+    expect(ritualsFinder, findsOneWidget);
+
     expect(find.text('Planning Checklist (0/4 completed)'), findsOneWidget);
 
     final taskFinder = find.text('Buy fresh sugarcane stalks and turmeric');

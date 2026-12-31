@@ -115,10 +115,65 @@ class FestivalDetailScreen extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 16),
+                        if (festival.history.isNotEmpty) ...[
+                          _SectionCard(
+                            title: 'History & Origins',
+                            child: Text(festival.history, style: theme.textTheme.bodyMedium),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         _SectionCard(
                           title: 'Cultural Significance',
                           child: Text(festival.significance, style: theme.textTheme.bodyMedium),
                         ),
+                        if (festival.traditionalFoods.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          _SectionCard(
+                            title: 'Traditional Food',
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final food in festival.traditionalFoods)
+                                  Chip(
+                                    avatar: Icon(
+                                      Icons.restaurant_outlined,
+                                      size: 16,
+                                      color: festivo.kungumam,
+                                    ),
+                                    label: Text(food),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        if (festival.rituals.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          _SectionCard(
+                            title: 'Rituals',
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final ritual in festival.rituals)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 6),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Icon(
+                                          Icons.auto_awesome_outlined,
+                                          size: 16,
+                                          color: festivo.manjalGold,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(child: Text(ritual)),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 12),
                         _SectionCard(
                           title: 'Traditions',
