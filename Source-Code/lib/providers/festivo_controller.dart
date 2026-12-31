@@ -6,7 +6,7 @@ import '../services/favorites_storage_service.dart';
 import '../services/festival_calendar_service.dart';
 import '../services/festival_repository.dart';
 
-/// Manages festival search, month/category filtering, favorites, and checklist state.
+/// Manages festival search, filtering, favorites, and preparation activity checklists.
 class FestivoController extends ChangeNotifier {
   FestivoController({
     ChecklistStorageService? storage,
@@ -21,8 +21,10 @@ class FestivoController extends ChangeNotifier {
   int? _selectedMonth;
   String _searchQuery = '';
   Set<String> _completedTaskIds = <String>{};
+  Map<String, List<ChecklistTask>> _customTasksByFestival = {};
   Set<String> _favoriteIds = <String>{};
   bool _initialized = false;
+  int _nextTaskSeq = 1;
 
   String get selectedCategory => _selectedCategory;
   int? get selectedMonth => _selectedMonth;
@@ -62,6 +64,7 @@ class FestivoController extends ChangeNotifier {
   Future<void> init() async {
     if (_initialized) return;
     _completedTaskIds = await _storage.loadCompletedTaskIds();
+    _customTasksByFestival = await _storage.loadCustomTasksByFestival();
     _favoriteIds = await _favoritesStorage.loadFavoriteIds();
     _initialized = true;
     notifyListeners();
@@ -111,10 +114,16 @@ class FestivoController extends ChangeNotifier {
     await _favoritesStorage.saveFavoriteIds(updated);
   }
 
+  /// Returns built-in and user-created preparation tasks for [festival].
+  List<ChecklistTask> tasksFor(Festival festival) {
+    final custom = _customTasksByFestival[festival.id] ?? const <ChecklistTask>[];
+    return [...festival.checklist, ...custom];
+  }
+
   bool isTaskCompleted(String taskId) => _completedTaskIds.contains(taskId);
 
   int completedCountFor(Festival festival) =>
-      festival.checklist.where((task) => _completedTaskIds.contains(task.id)).length;
+      tasksFor(festival).where((task) => _completedTaskIds.contains(task.id)).length;
 
   Future<void> toggleTask(String taskId) async {
     final updated = Set<String>.from(_completedTaskIds);
@@ -126,5 +135,56 @@ class FestivoController extends ChangeNotifier {
     _completedTaskIds = updated;
     notifyListeners();
     await _storage.saveCompletedTaskIds(updated);
+  }
+
+  Future<void> addActivity(String festivalId, String title) async {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) return;
+    final id = 'custom_${festivalId}_${DateTime.now().microsecondsSinceEpoch}_${_nextTaskSeq++}';
+    final task = ChecklistTask(id: id, title: trimmed, isCustom: true);
+    final updatedList = List<ChecklistTask>.from(
+      _customTasksByFestival[festivalId] ?? const <ChecklistTask>[],
+    )..add(task);
+    _customTasksByFestival = {
+      ..._customTasksByFestival,
+      festivalId: updatedList,
+    };
+    notifyListeners();
+    await _storage.saveCustomTasksByFestival(_customTasksByFestival);
+  }
+
+  Future<void> editActivity(String festivalId, String taskId, String newTitle) async {
+    final trimmed = newTitle.trim();
+    if (trimmed.isEmpty) return;
+    final current = _customTasksByFestival[festivalId];
+    if (current == null) return;
+    final updatedList = current
+        .map((task) => task.id == taskId ? task.copyWith(title: trimmed) : task)
+        .toList();
+    _customTasksByFestival = {
+      ..._customTasksByFestival,
+      festivalId: updatedList,
+    };
+    notifyListeners();
+    await _storage.saveCustomTasksByFestival(_customTasksByFestival);
+  }
+
+  Future<void> deleteActivity(String festivalId, String taskId) async {
+    final current = _customTasksByFestival[festivalId];
+    if (current == null) return;
+    final updatedList = current.where((task) => task.id != taskId).toList();
+    final updatedMap = Map<String, List<ChecklistTask>>.from(_customTasksByFestival);
+    if (updatedList.isEmpty) {
+      updatedMap.remove(festivalId);
+    } else {
+      updatedMap[festivalId] = updatedList;
+    }
+    _customTasksByFestival = updatedMap;
+    if (_completedTaskIds.contains(taskId)) {
+      _completedTaskIds = Set<String>.from(_completedTaskIds)..remove(taskId);
+      await _storage.saveCompletedTaskIds(_completedTaskIds);
+    }
+    notifyListeners();
+    await _storage.saveCustomTasksByFestival(_customTasksByFestival);
   }
 }

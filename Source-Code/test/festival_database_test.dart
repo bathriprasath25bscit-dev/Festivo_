@@ -71,4 +71,38 @@ void main() {
     expect(second.isFavorite('pongal'), isFalse);
     second.dispose();
   });
+
+  test('FestivoController creates, edits, completes, deletes, and persists custom activities',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    final pongal = FestivalRepository.byId('pongal')!;
+
+    final first = FestivoController();
+    await first.init();
+    final baseCount = first.tasksFor(pongal).length;
+
+    await first.addActivity('pongal', 'Buy mango leaf garlands');
+    expect(first.tasksFor(pongal).length, baseCount + 1);
+    final customTask = first.tasksFor(pongal).last;
+    expect(customTask.isCustom, isTrue);
+
+    await first.editActivity('pongal', customTask.id, 'Buy fresh mango leaves');
+    expect(first.tasksFor(pongal).last.title, 'Buy fresh mango leaves');
+
+    await first.toggleTask(customTask.id);
+    expect(first.isTaskCompleted(customTask.id), isTrue);
+    first.dispose();
+
+    // Verify persistence in a fresh controller
+    final second = FestivoController();
+    await second.init();
+    expect(second.tasksFor(pongal).length, baseCount + 1);
+    expect(second.tasksFor(pongal).last.title, 'Buy fresh mango leaves');
+    expect(second.isTaskCompleted(customTask.id), isTrue);
+
+    await second.deleteActivity('pongal', customTask.id);
+    expect(second.tasksFor(pongal).length, baseCount);
+    expect(second.isTaskCompleted(customTask.id), isFalse);
+    second.dispose();
+  });
 }

@@ -175,18 +175,30 @@ class ChecklistTask {
   const ChecklistTask({
     required this.id,
     required this.title,
+    this.isCustom = false,
   });
 
   final String id;
   final String title;
+  final bool isCustom;
+
+  ChecklistTask copyWith({String? id, String? title, bool? isCustom}) {
+    return ChecklistTask(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      isCustom: isCustom ?? this.isCustom,
+    );
+  }
 
   Map<String, Object?> toMap() => {
         'id': id,
         'title': title,
+        'isCustom': isCustom,
       };
 
   factory ChecklistTask.fromMap(Map<String, Object?> map) => ChecklistTask(
         id: map['id']! as String,
         title: map['title']! as String,
+        isCustom: (map['isCustom'] as bool?) ?? false,
       );
 }
