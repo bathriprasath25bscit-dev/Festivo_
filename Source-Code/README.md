@@ -1,6 +1,13 @@
-# Source-Code/
+# Festivo (`Source-Code/`)
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+Festivo is a Flutter application that provides information about Tamil festivals, their traditions, and cultural significance. It helps users explore festivals, view celebration dates, and plan activities using simple guides and checklists.
+
+- **Package / Project Name:** `festivo`
+- **Android Application ID:** `com.bathri.festivo`
+
+## Commands
+
+Run all `flutter` commands from `Source-Code/`:
 
 ```powershell
 cd Source-Code
@@ -9,12 +16,3 @@ flutter run -d chrome --web-port=8080
 flutter run            # Android device / emulator
 flutter build apk --release
 ```
-
-## Starting a new project here
-
-If this folder is empty, scaffold the app in place:
-
-```powershell
-flutter create . --project-name <your_app> --org com.example --platforms=android,web
-```
-
