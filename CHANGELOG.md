@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a67036a] - 2026-12-31 14:04:00 IST
+
+- **Progression**: `37e29b6` --> `0f3d6c0` --> `a67036a`
+- **Old Commit Hash**: `37e29b6`
+- **New Commit Hash**: `a67036a`
+- **Timestamp (IST)**: `2026-12-31 14:04:00 IST`
+- **Commit Message**: `feat(progress): add overall checklist progress tracking and readiness card`
+
+### Progression Summary
+Added totalTaskCount, totalCompletedCount, overallProgress, and completedFestivalsCount to FestivoController.
+Created ChecklistProgressCard displaying overall preparation percentage, progress bar, completed tasks count, and festivals ready count across PlannerScreen and ProfileScreen.
+Added unit and widget tests in festival_database_test.dart and widget_test.dart (flutter analyze: 0 issues, 22/22 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit completes the progress tracking half of Prompt 13.
+
+---
+
 ## [37e29b6] - 2026-12-31 13:59:00 IST
 
 - **Progression**: `11e707b` --> `72253ac` --> `37e29b6`
