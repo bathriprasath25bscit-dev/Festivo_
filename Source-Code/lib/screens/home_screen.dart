@@ -13,7 +13,7 @@ import '../widgets/section_header.dart';
 import '../widgets/upcoming_festival_tile.dart';
 
 /// Home dashboard featuring countdowns, upcoming festivals, featured celebrations, and quick actions.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.controller,
@@ -24,13 +24,33 @@ class HomeScreen extends StatelessWidget {
   final ValueChanged<AppTab> onSelectTab;
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String _featuredCategory = 'All';
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final festivo = theme.extension<FestivoColors>() ?? FestivoColors.light;
     final now = DateTime.now();
     final upcoming = FestivalRepository.upcomingFrom(now);
     final nextFestival = upcoming.first;
-    final featured = controller.allFestivals.take(2).toList();
+
+    final featured = widget.controller.allFestivals
+        .where((f) => _featuredCategory == 'All' || f.category == _featuredCategory)
+        .take(2)
+        .toList();
+
+    final totalTasks = widget.controller.allFestivals.fold<int>(
+      0,
+      (sum, f) => sum + f.checklist.length,
+    );
+    final doneTasks = widget.controller.allFestivals.fold<int>(
+      0,
+      (sum, f) => sum + widget.controller.completedCountFor(f),
+    );
 
     return SafeArea(
       child: ResponsiveContainer(
@@ -40,24 +60,29 @@ class HomeScreen extends StatelessWidget {
             FestiveHeroBanner(
               title: AppConstants.appName,
               subtitle: AppConstants.tagline,
-              festivalCount: controller.allFestivals.length,
+              festivalCount: widget.controller.allFestivals.length,
             ),
             const SizedBox(height: 20),
             const SectionHeader(
               title: 'Festival Countdown',
-              subtitle: 'Soonest celebration on the Tamil calendar',
+              subtitle: 'Tap to view traditions and celebration guide',
             ),
             const SizedBox(height: 10),
             CountdownCard(
               festival: nextFestival,
               daysRemaining: nextFestival.daysUntil(now),
+              onTap: () => AppRoutes.openFestivalDetail(
+                context,
+                festival: nextFestival,
+                controller: widget.controller,
+              ),
             ),
             const SizedBox(height: 22),
             SectionHeader(
               title: 'Upcoming Festivals',
-              subtitle: 'Plan ahead for seasonal observances',
+              subtitle: 'Tap any upcoming celebration for details',
               trailing: TextButton(
-                onPressed: () => onSelectTab(AppTab.calendar),
+                onPressed: () => widget.onSelectTab(AppTab.calendar),
                 child: const Text('Calendar'),
               ),
             ),
@@ -73,6 +98,11 @@ class HomeScreen extends StatelessWidget {
                   return UpcomingFestivalTile(
                     festival: festival,
                     daysRemaining: festival.daysUntil(now),
+                    onTap: () => AppRoutes.openFestivalDetail(
+                      context,
+                      festival: festival,
+                      controller: widget.controller,
+                    ),
                   );
                 },
               ),
@@ -90,38 +120,55 @@ class HomeScreen extends StatelessWidget {
                 ActionChip(
                   avatar: Icon(Icons.celebration_outlined, size: 18, color: festivo.kungumam),
                   label: const Text('Browse Festivals'),
-                  onPressed: () => onSelectTab(AppTab.festivals),
+                  onPressed: () => widget.onSelectTab(AppTab.festivals),
                 ),
                 ActionChip(
                   avatar: Icon(Icons.calendar_month_outlined, size: 18, color: festivo.peacockTeal),
                   label: const Text('View Calendar'),
-                  onPressed: () => onSelectTab(AppTab.calendar),
+                  onPressed: () => widget.onSelectTab(AppTab.calendar),
                 ),
                 ActionChip(
                   avatar: Icon(Icons.checklist_outlined, size: 18, color: festivo.manjalGold),
-                  label: const Text('Plan Activities'),
-                  onPressed: () => onSelectTab(AppTab.activities),
+                  label: Text('Plan Activities ($doneTasks/$totalTasks)'),
+                  onPressed: () => widget.onSelectTab(AppTab.activities),
                 ),
               ],
             ),
             const SizedBox(height: 24),
             SectionHeader(
               title: 'Featured Celebrations',
-              subtitle: 'Highlights from the Tamil festival year',
+              subtitle: 'Filter highlights by Tamil festival category',
               trailing: TextButton(
-                onPressed: () => onSelectTab(AppTab.festivals),
+                onPressed: () => widget.onSelectTab(AppTab.festivals),
                 child: const Text('See all'),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 40,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: FestivalRepository.categories.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final category = FestivalRepository.categories[index];
+                  return ChoiceChip(
+                    label: Text(category),
+                    selected: _featuredCategory == category,
+                    onSelected: (_) => setState(() => _featuredCategory = category),
+                  );
+                },
               ),
             ),
             const SizedBox(height: 12),
             for (final festival in featured) ...[
               FestivalCard(
                 festival: festival,
-                completedTasks: controller.completedCountFor(festival),
+                completedTasks: widget.controller.completedCountFor(festival),
                 onTap: () => AppRoutes.openFestivalDetail(
                   context,
                   festival: festival,
-                  controller: controller,
+                  controller: widget.controller,
                 ),
               ),
               const SizedBox(height: 12),

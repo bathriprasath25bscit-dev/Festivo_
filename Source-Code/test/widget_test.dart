@@ -18,26 +18,27 @@ void main() {
     await tester.pumpWidget(const FestivoApp());
     await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Festivals'), findsOneWidget);
-    expect(find.text('Calendar'), findsOneWidget);
-    expect(find.text('Activities'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
+    final navBar = find.byType(NavigationBar);
+    expect(navBar, findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Home')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Festivals')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Calendar')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Activities')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Profile')), findsOneWidget);
 
-    await tester.tap(find.text('Festivals'));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Festivals')));
     await tester.pumpAndSettle();
     expect(find.text('Tamil Festivals'), findsOneWidget);
 
-    await tester.tap(find.text('Calendar'));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Calendar')));
     await tester.pumpAndSettle();
     expect(find.text('Celebration Dates'), findsOneWidget);
 
-    await tester.tap(find.text('Activities'));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Activities')));
     await tester.pumpAndSettle();
     expect(find.text('Activity Planner'), findsOneWidget);
 
-    await tester.tap(find.text('Profile'));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
     await tester.pumpAndSettle();
     expect(find.text('Cultural Profile'), findsOneWidget);
 
@@ -58,6 +59,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Quick action jumps from Home to Festivals
+    final mainScroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Browse Festivals'), 200, scrollable: mainScroll);
     await tester.tap(find.text('Browse Festivals'));
     await tester.pumpAndSettle();
     expect(find.text('Tamil Festivals'), findsOneWidget);
@@ -88,5 +91,34 @@ void main() {
     );
     expect(unknown, isNull);
     controller.dispose();
+  });
+
+  testWidgets('Dashboard renders countdowns, upcoming strip, and interactive featured filter',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const FestivoApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Festival Countdown'), findsOneWidget);
+    expect(find.text('Upcoming Festivals'), findsOneWidget);
+
+    final mainScroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Quick Actions'), 200, scrollable: mainScroll);
+    expect(find.text('Quick Actions'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Featured Celebrations'), 200, scrollable: mainScroll);
+    expect(find.text('Featured Celebrations'), findsOneWidget);
+
+    // Filter featured celebrations by Harvest
+    final harvestChip = find.widgetWithText(ChoiceChip, 'Harvest');
+    await tester.scrollUntilVisible(harvestChip, 200, scrollable: mainScroll);
+    await tester.tap(harvestChip);
+    await tester.pumpAndSettle();
+    expect(find.text('Thai Pongal'), findsWidgets);
   });
 }
