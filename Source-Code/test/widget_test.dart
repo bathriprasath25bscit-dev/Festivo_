@@ -271,4 +271,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('10 shown'), findsOneWidget);
   });
+
+  testWidgets('Month and category filters combine with clear-filter options', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const FestivoApp());
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Festivals')));
+    await tester.pumpAndSettle();
+
+    // Filter by month Jan -> 1 shown (Thai Pongal)
+    await tester.tap(find.widgetWithText(FilterChip, 'Jan'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 shown'), findsOneWidget);
+    expect(find.text('Thai Pongal'), findsWidgets);
+
+    // Combine with New Year category -> 0 shown + Clear All Filters button
+    await tester.tap(find.widgetWithText(ChoiceChip, 'New Year'));
+    await tester.pumpAndSettle();
+    expect(find.text('No festivals found'), findsOneWidget);
+
+    await tester.tap(find.text('Clear All Filters'));
+    await tester.pumpAndSettle();
+    expect(find.text('10 shown'), findsOneWidget);
+  });
 }

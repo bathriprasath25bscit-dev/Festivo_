@@ -5,7 +5,7 @@ import '../services/checklist_storage_service.dart';
 import '../services/festival_calendar_service.dart';
 import '../services/festival_repository.dart';
 
-/// Manages festival search, filtering, and checklist completion state.
+/// Manages festival search, month/category filtering, and checklist completion state.
 class FestivoController extends ChangeNotifier {
   FestivoController({ChecklistStorageService? storage})
       : _storage = storage ?? ChecklistStorageService();
@@ -13,13 +13,17 @@ class FestivoController extends ChangeNotifier {
   final ChecklistStorageService _storage;
 
   String _selectedCategory = 'All';
+  int? _selectedMonth;
   String _searchQuery = '';
   Set<String> _completedTaskIds = <String>{};
   bool _initialized = false;
 
   String get selectedCategory => _selectedCategory;
+  int? get selectedMonth => _selectedMonth;
   String get searchQuery => _searchQuery;
   bool get hasActiveSearch => _searchQuery.trim().isNotEmpty;
+  bool get hasActiveFilters =>
+      _selectedCategory != 'All' || _selectedMonth != null || hasActiveSearch;
   bool get isInitialized => _initialized;
 
   List<Festival> get allFestivals => FestivalRepository.festivals;
@@ -30,6 +34,9 @@ class FestivoController extends ChangeNotifier {
       final matchesCategory =
           _selectedCategory == 'All' || festival.category == _selectedCategory;
       if (!matchesCategory) return false;
+      if (_selectedMonth != null && festival.month != _selectedMonth) {
+        return false;
+      }
       if (query.isEmpty) return true;
       final englishMonth =
           FestivalCalendarService.monthNames[festival.month - 1].toLowerCase();
@@ -54,6 +61,12 @@ class FestivoController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setMonth(int? month) {
+    if (_selectedMonth == month) return;
+    _selectedMonth = month;
+    notifyListeners();
+  }
+
   void setSearchQuery(String query) {
     if (_searchQuery == query) return;
     _searchQuery = query;
@@ -62,6 +75,14 @@ class FestivoController extends ChangeNotifier {
 
   void clearSearch() {
     setSearchQuery('');
+  }
+
+  void clearFilters() {
+    if (!hasActiveFilters) return;
+    _selectedCategory = 'All';
+    _selectedMonth = null;
+    _searchQuery = '';
+    notifyListeners();
   }
 
   bool isTaskCompleted(String taskId) => _completedTaskIds.contains(taskId);

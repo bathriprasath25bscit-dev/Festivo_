@@ -2,12 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/festivo_controller.dart';
 import '../routes/app_routes.dart';
+import '../services/festival_calendar_service.dart';
 import '../services/festival_repository.dart';
 import '../widgets/festival_card.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/section_header.dart';
 
-/// Festivals directory screen with search, clear button, and category filtering.
+/// Festivals directory screen with search, month & category filters, and empty states.
 class FestivalsScreen extends StatefulWidget {
   const FestivalsScreen({super.key, required this.controller});
 
@@ -30,6 +31,11 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _clearAll() {
+    _searchController.clear();
+    widget.controller.clearFilters();
   }
 
   @override
@@ -55,11 +61,21 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                         SectionHeader(
                           title: 'Tamil Festivals',
                           subtitle: 'Explore traditions, significance, and guides',
-                          trailing: Text(
-                            '${festivals.length} shown',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: colors.primary,
-                            ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (widget.controller.hasActiveFilters)
+                                TextButton(
+                                  onPressed: _clearAll,
+                                  child: const Text('Clear Filters'),
+                                ),
+                              Text(
+                                '${festivals.length} shown',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: colors.primary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -76,7 +92,7 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                                     icon: const Icon(Icons.close),
                                     onPressed: () {
                                       _searchController.clear();
-                                      widget.controller.setSearchQuery('');
+                                      widget.controller.clearSearch();
                                     },
                                   ),
                             filled: true,
@@ -101,6 +117,33 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                                 label: Text(category),
                                 selected: selected,
                                 onSelected: (_) => widget.controller.setCategory(category),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          height: 38,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: FestivalCalendarService.shortMonthNames.length + 1,
+                            separatorBuilder: (_, _) => const SizedBox(width: 8),
+                            itemBuilder: (context, index) {
+                              if (index == 0) {
+                                return FilterChip(
+                                  label: const Text('All Months'),
+                                  selected: widget.controller.selectedMonth == null,
+                                  onSelected: (_) => widget.controller.setMonth(null),
+                                );
+                              }
+                              final month = index;
+                              final label = FestivalCalendarService.shortMonthNames[index - 1];
+                              return FilterChip(
+                                label: Text(label),
+                                selected: widget.controller.selectedMonth == month,
+                                onSelected: (_) => widget.controller.setMonth(
+                                  widget.controller.selectedMonth == month ? null : month,
+                                ),
                               );
                             },
                           ),
@@ -132,21 +175,23 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Try another festival name or month.',
+                              'Try another festival name, month, or category.',
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: colors.onSurfaceVariant,
                               ),
                             ),
-                            if (widget.controller.hasActiveSearch) ...[
+                            if (widget.controller.hasActiveFilters) ...[
                               const SizedBox(height: 14),
                               FilledButton.tonalIcon(
-                                onPressed: () {
-                                  _searchController.clear();
-                                  widget.controller.clearSearch();
-                                },
-                                icon: const Icon(Icons.clear),
-                                label: const Text('Clear Search'),
+                                onPressed: _clearAll,
+                                icon: const Icon(Icons.clear_all),
+                                label: Text(
+                                  widget.controller.selectedCategory == 'All' &&
+                                          widget.controller.selectedMonth == null
+                                      ? 'Clear Search'
+                                      : 'Clear All Filters',
+                                ),
                               ),
                             ],
                           ],
