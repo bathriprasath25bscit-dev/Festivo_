@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [410c0d8] - 2026-12-31 15:05:00 IST
+
+- **Progression**: `824b553` --> `9488bdf` --> `410c0d8`
+- **Old Commit Hash**: `824b553`
+- **New Commit Hash**: `410c0d8`
+- **Timestamp (IST)**: `2026-12-31 15:05:00 IST`
+- **Commit Message**: `feat(offline): harden offline-first storage fallback and add offline indicator`
+
+### Progression Summary
+Wrapped FestivoController.init() local storage reads in a resilient fallback so bundled festival data and defaults remain accessible even if storage throws.
+Added localized Offline-First Storage status strings (English & Tamil) in app_strings.dart and an offline indicator card in ProfileScreen.
+Added offline_access_test.dart verifying zero-internet access to festivals, favorites, activities, and storage-error fallback (flutter analyze: 0 issues, 34/34 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit fulfills Prompt 17 by ensuring festivals information, favorites, and activities remain accessible without internet.
+
+---
+
 ## [824b553] - 2026-12-31 15:01:00 IST
 
 - **Progression**: `547e377` --> `050ba50` --> `824b553`
