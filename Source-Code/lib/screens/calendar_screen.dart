@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/constants/app_spacing.dart';
 import '../models/festival.dart';
 import '../providers/festivo_controller.dart';
 import '../routes/app_routes.dart';
@@ -7,6 +8,7 @@ import '../services/festival_calendar_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/section_header.dart';
+import '../widgets/state_feedback_view.dart';
 
 enum CalendarViewMode { monthly, yearly }
 
@@ -116,29 +118,33 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            if (_viewMode == CalendarViewMode.monthly)
-              _MonthlyCalendarView(
-                year: _selectedYear,
-                month: _selectedMonth,
-                onPreviousMonth: () => _stepMonth(-1),
-                onNextMonth: () => _stepMonth(1),
-                onOpenFestival: (festival) => AppRoutes.openFestivalDetail(
-                  context,
-                  festival: festival,
-                  controller: widget.controller,
-                ),
-              )
-            else
-              _YearlyCalendarView(
-                year: _selectedYear,
-                onSelectMonth: (month) {
-                  setState(() {
-                    _selectedMonth = month;
-                    _viewMode = CalendarViewMode.monthly;
-                  });
-                },
-              ),
+            const SizedBox(height: AppSpacing.lg),
+            AnimatedSwitcher(
+              duration: AppSpacing.fastAnimation,
+              child: _viewMode == CalendarViewMode.monthly
+                  ? _MonthlyCalendarView(
+                      key: ValueKey('monthly-$_selectedYear-$_selectedMonth'),
+                      year: _selectedYear,
+                      month: _selectedMonth,
+                      onPreviousMonth: () => _stepMonth(-1),
+                      onNextMonth: () => _stepMonth(1),
+                      onOpenFestival: (festival) => AppRoutes.openFestivalDetail(
+                        context,
+                        festival: festival,
+                        controller: widget.controller,
+                      ),
+                    )
+                  : _YearlyCalendarView(
+                      key: ValueKey('yearly-$_selectedYear'),
+                      year: _selectedYear,
+                      onSelectMonth: (month) {
+                        setState(() {
+                          _selectedMonth = month;
+                          _viewMode = CalendarViewMode.monthly;
+                        });
+                      },
+                    ),
+            ),
           ],
         ),
       ),
@@ -148,6 +154,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
 class _MonthlyCalendarView extends StatelessWidget {
   const _MonthlyCalendarView({
+    super.key,
     required this.year,
     required this.month,
     required this.onPreviousMonth,
@@ -290,14 +297,10 @@ class _MonthlyCalendarView extends StatelessWidget {
         const SizedBox(height: 10),
         if (monthFestivals.isEmpty)
           Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                'No major Tamil festivals listed for $monthName.',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
+            child: EmptyStateView(
+              icon: Icons.event_busy_outlined,
+              title: 'No festivals in $monthName',
+              message: 'Select another month or switch to Yearly view to explore all celebrations.',
             ),
           )
         else
@@ -345,6 +348,7 @@ class _MonthlyCalendarView extends StatelessWidget {
 
 class _YearlyCalendarView extends StatelessWidget {
   const _YearlyCalendarView({
+    super.key,
     required this.year,
     required this.onSelectMonth,
   });

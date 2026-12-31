@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/constants/app_spacing.dart';
 import '../providers/festivo_controller.dart';
 import '../routes/app_routes.dart';
 import '../services/festival_calendar_service.dart';
@@ -243,22 +244,30 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
             ),
-            const SizedBox(height: 12),
-            for (final festival in featured) ...[
-              FestivalCard(
-                festival: festival,
-                completedTasks: widget.controller.completedCountFor(festival),
-                isFavorite: widget.controller.isFavorite(festival.id),
-                onToggleFavorite: () => widget.controller.toggleFavorite(festival.id),
-                onShare: () => widget.controller.shareFestival(festival),
-                onTap: () => AppRoutes.openFestivalDetail(
-                  context,
-                  festival: festival,
-                  controller: widget.controller,
-                ),
+            const SizedBox(height: AppSpacing.md),
+            AnimatedSwitcher(
+              duration: AppSpacing.fastAnimation,
+              child: Column(
+                key: ValueKey(_featuredCategory),
+                children: [
+                  for (final festival in featured) ...[
+                    FestivalCard(
+                      festival: festival,
+                      completedTasks: widget.controller.completedCountFor(festival),
+                      isFavorite: widget.controller.isFavorite(festival.id),
+                      onToggleFavorite: () => widget.controller.toggleFavorite(festival.id),
+                      onShare: () => widget.controller.shareFestival(festival),
+                      onTap: () => AppRoutes.openFestivalDetail(
+                        context,
+                        festival: festival,
+                        controller: widget.controller,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                ],
               ),
-              const SizedBox(height: 12),
-            ],
+            ),
           ],
         ),
       ),

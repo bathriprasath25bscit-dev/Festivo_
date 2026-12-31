@@ -48,6 +48,7 @@ class FestivoController extends ChangeNotifier {
   UserProfile _userProfile = const UserProfile();
   AppSettings _appSettings = const AppSettings();
   bool _initialized = false;
+  String? _errorMessage;
   int _nextTaskSeq = 1;
   int _nextReminderSeq = 1;
 
@@ -58,6 +59,7 @@ class FestivoController extends ChangeNotifier {
   bool get hasActiveFilters =>
       _selectedCategory != 'All' || _selectedMonth != null || hasActiveSearch;
   bool get isInitialized => _initialized;
+  String? get errorMessage => _errorMessage;
 
   List<Festival> get allFestivals => FestivalRepository.festivals;
 
@@ -96,6 +98,7 @@ class FestivoController extends ChangeNotifier {
 
   Future<void> init() async {
     if (_initialized) return;
+    _errorMessage = null;
     try {
       _completedTaskIds = await _storage.loadCompletedTaskIds();
       _customTasksByFestival = await _storage.loadCustomTasksByFestival();
@@ -106,10 +109,16 @@ class FestivoController extends ChangeNotifier {
       _appSettings = await _profileStorage.loadAppSettings();
     } catch (_) {
       // Keep bundled festival data and in-memory defaults accessible offline even if storage fails.
+      _errorMessage = 'Some saved preferences could not be loaded. Using offline defaults.';
     }
     await _notifications.initialize();
     _initialized = true;
     notifyListeners();
+  }
+
+  Future<void> retryInit() async {
+    _initialized = false;
+    await init();
   }
 
   Future<void> updateProfile({

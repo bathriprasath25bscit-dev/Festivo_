@@ -7,6 +7,7 @@ import '../services/festival_repository.dart';
 import '../widgets/festival_card.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/section_header.dart';
+import '../widgets/state_feedback_view.dart';
 
 /// Festivals directory screen with search, month & category filters, and empty states.
 class FestivalsScreen extends StatefulWidget {
@@ -156,48 +157,18 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                 if (festivals.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.search_off_rounded,
-                              size: 48,
-                              color: colors.onSurfaceVariant,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              s.noFestivalsFound,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              s.noFestivalsHint,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                            if (widget.controller.hasActiveFilters) ...[
-                              const SizedBox(height: 14),
-                              FilledButton.tonalIcon(
-                                onPressed: _clearAll,
-                                icon: const Icon(Icons.clear_all),
-                                label: Text(
-                                  widget.controller.selectedCategory == 'All' &&
-                                          widget.controller.selectedMonth == null
-                                      ? s.clearSearch
-                                      : s.clearAllFilters,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
+                    child: EmptyStateView(
+                      icon: Icons.search_off_rounded,
+                      title: s.noFestivalsFound,
+                      message: s.noFestivalsHint,
+                      actionIcon: Icons.clear_all,
+                      actionLabel: widget.controller.hasActiveFilters
+                          ? (widget.controller.selectedCategory == 'All' &&
+                                  widget.controller.selectedMonth == null
+                              ? s.clearSearch
+                              : s.clearAllFilters)
+                          : null,
+                      onAction: widget.controller.hasActiveFilters ? _clearAll : null,
                     ),
                   )
                 else if (columns == 1)

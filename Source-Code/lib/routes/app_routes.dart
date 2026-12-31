@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/constants/app_spacing.dart';
 import '../models/festival.dart';
 import '../providers/festivo_controller.dart';
 import '../screens/festival_detail_screen.dart';
@@ -17,10 +18,39 @@ enum AppTab {
   final String label;
 }
 
-/// Named route definitions and navigation helpers for Festivo.
+/// Named route definitions and smooth transition helpers for Festivo.
 abstract final class AppRoutes {
   static const String home = '/';
   static const String festivalDetail = '/festival-detail';
+
+  static PageRoute<void> _buildDetailRoute(
+    RouteSettings settings, {
+    required Festival festival,
+    required FestivoController controller,
+  }) {
+    return PageRouteBuilder<void>(
+      settings: settings,
+      transitionDuration: AppSpacing.normalAnimation,
+      reverseTransitionDuration: AppSpacing.fastAnimation,
+      pageBuilder: (_, _, _) => FestivalDetailScreen(
+        festival: festival,
+        controller: controller,
+      ),
+      transitionsBuilder: (_, animation, _, child) {
+        final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.04, 0),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
 
   static Route<dynamic>? onGenerateRoute(
     RouteSettings settings, {
@@ -28,12 +58,10 @@ abstract final class AppRoutes {
   }) {
     if (settings.name == festivalDetail && settings.arguments is Festival) {
       final festival = settings.arguments! as Festival;
-      return MaterialPageRoute<void>(
-        settings: settings,
-        builder: (_) => FestivalDetailScreen(
-          festival: festival,
-          controller: controller,
-        ),
+      return _buildDetailRoute(
+        settings,
+        festival: festival,
+        controller: controller,
       );
     }
     return null;
@@ -45,12 +73,10 @@ abstract final class AppRoutes {
     required FestivoController controller,
   }) {
     return Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        settings: RouteSettings(name: festivalDetail, arguments: festival),
-        builder: (_) => FestivalDetailScreen(
-          festival: festival,
-          controller: controller,
-        ),
+      _buildDetailRoute(
+        RouteSettings(name: festivalDetail, arguments: festival),
+        festival: festival,
+        controller: controller,
       ),
     );
   }

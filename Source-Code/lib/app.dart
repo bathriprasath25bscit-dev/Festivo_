@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/constants/app_spacing.dart';
 import 'providers/festivo_controller.dart';
 import 'routes/app_routes.dart';
 import 'screens/calendar_screen.dart';
@@ -79,7 +80,14 @@ class _FestivoAppState extends State<FestivoApp> {
 
               if (isCompact) {
                 return Scaffold(
-                  body: IndexedStack(index: _selectedIndex, children: pages),
+                  body: AnimatedSwitcher(
+                    duration: AppSpacing.fastAnimation,
+                    child: IndexedStack(
+                      key: ValueKey('compact-$_selectedIndex'),
+                      index: _selectedIndex,
+                      children: pages,
+                    ),
+                  ),
                   bottomNavigationBar: NavigationBar(
                     selectedIndex: _selectedIndex,
                     onDestinationSelected: (index) => setState(() => _selectedIndex = index),
@@ -151,7 +159,14 @@ class _FestivoAppState extends State<FestivoApp> {
                     ),
                     const VerticalDivider(width: 1),
                     Expanded(
-                      child: IndexedStack(index: _selectedIndex, children: pages),
+                      child: AnimatedSwitcher(
+                        duration: AppSpacing.fastAnimation,
+                        child: IndexedStack(
+                          key: ValueKey('wide-$_selectedIndex'),
+                          index: _selectedIndex,
+                          children: pages,
+                        ),
+                      ),
                     ),
                   ],
                 ),
