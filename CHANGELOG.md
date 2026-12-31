@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [547e377] - 2026-12-31 14:43:00 IST
+
+- **Progression**: `0af94ee` --> `bdc2502` --> `547e377`
+- **Old Commit Hash**: `0af94ee`
+- **New Commit Hash**: `547e377`
+- **Timestamp (IST)**: `2026-12-31 14:43:00 IST`
+- **Commit Message**: `feat(settings): add persistent AppSettings with ThemeMode and display toggles`
+
+### Progression Summary
+Created AppSettings model (themeMode, showCompletedFestivals, showTamilScript) and added local persistence to ProfileStorageService.
+Wired FestivoController.updateAppSettings() into MaterialApp.themeMode in app.dart and HomeScreen's completed festivals section, and added an App Settings card to ProfileScreen.
+Added unit and widget tests in festival_database_test.dart and widget_test.dart (flutter analyze: 0 issues, 30/30 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit completes the app settings half of Prompt 15.
+
+---
+
 ## [0af94ee] - 2026-12-31 14:38:00 IST
 
 - **Progression**: `5dabe8b` --> `17d1b10` --> `0af94ee`
