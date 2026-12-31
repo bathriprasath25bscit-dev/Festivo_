@@ -1,99 +1,75 @@
-# <App Name>
+# Festivo
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
+> **Application ID:** `com.bathri.festivo`  
+> **Platform:** Android & Web (Flutter)  
+> **Version:** `1.0.0+1`  
+> **Status:** Feature-Complete & Verified (`flutter analyze`: 0 issues, `flutter test`: 57/57 passing)
 
 ---
 
 ## Description
 
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
-
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
+**Festivo** is an offline-first cultural companion app dedicated to Tamil festivals, their traditions, history, and cultural significance. It helps users explore major Tamil celebrations, track upcoming dates and countdowns on monthly and yearly calendars, bookmark favorites, and plan preparations using customizable checklists, reminders, and celebration guides.
 
 ---
 
-## Outcome
+## End Users
 
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
-
----
-
-## Technology Used
-
-| Category | Technology / Tool |
-|---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
+- **Tamil Families & Households:** Plan seasonal rituals, traditional foods, and preparation checklists for Pongal, Puthandu, Deepavali, Karthigai Deepam, and Navaratri.
+- **Younger Generations & Students:** Learn the history, cultural significance, and step-by-step celebration guides in both English and Tamil (`தமிழ்`).
+- **Tamil Diaspora Worldwide:** Keep track of upcoming celebration dates, countdowns, and local reminders without needing an internet connection or account registration.
 
 ---
 
 ## Key Features
 
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
+- **Home Dashboard & Countdowns:** Live countdowns calculated from configured yearly festival dates, upcoming & completed festival tracking, favorite festivals section, quick actions, and category-filtered featured celebrations.
+- **Curated Tamil Festivals Database:** 10 major Tamil festivals (*Thai Pongal, Thaipusam, Panguni Uthiram, Tamil Puthandu, Chithirai Thiruvizha, Aadi Perukku, Vinayagar Chaturthi, Navaratri & Golu, Deepavali, Karthigai Deepam*) with Tamil names, history, significance, traditional foods, rituals, and guides.
+- **Search & Multi-Filter Explorer:** Search by festival name, Tamil script, or month, and filter by category and month (`Jan`–`Dec`) with empty states and clear-filter actions.
+- **Monthly & Yearly Calendar:** Interactive 7-column monthly grid with festival markers, year selector (`2025`–`2030`), month-stepping across year boundaries, and a 12-month yearly overview.
+- **Bookmarks & Offline-First Persistence:** Bookmark favorite festivals and access all festival details, favorites, and checklists completely offline via `SharedPreferences`.
+- **Customizable Preparation Checklists & Progress Tracking:** Create, edit, complete, reset, and delete preparation activities with an animated overall readiness progress card.
+- **Local Notifications & Custom Reminders:** Configurable lead-time alerts (`On day`, `1 day before`, `3 days before`, `7 days before`), reminder time selection, Android permission handling, and custom per-festival reminders.
+- **Local Profile, App Settings & Bilingual UI:** Editable display name, region, and preferred category without mandatory sign-in; `System` / `Light` / `Dark` theme switching; and instant English / Tamil (`தமிழ்`) language switching.
+- **Native Sharing & Optimized Images:** Share formatted festival details, dates, foods, rituals, and guides via `share_plus`, backed by memory-bounded `FestivalImage` caching and cultural fallback placeholders.
 
 ---
 
-## Screenshots
+## Technical Flow
 
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
+```text
+App Startup (FestivoApp)
+  ├── Parallel Initialization (FestivoController.init via Future.wait)
+  │     ├── ChecklistStorageService  ──▶ Completed task IDs & custom tasks
+  │     ├── FavoritesStorageService  ──▶ Bookmarked festival IDs
+  │     ├── ReminderStorageService   ──▶ Reminder settings & custom reminders
+  │     ├── ProfileStorageService    ──▶ Local UserProfile & AppSettings
+  │     └── NotificationService      ──▶ Channel setup & permission status
+  ├── Parallel Image Precaching (FestivalImageCache.precacheAll)
+  └── Reactive UI Shell
+        ├── appShellNotifier (ValueNotifier) ──▶ Rebuilds MaterialApp only on ThemeMode / Language changes
+        └── AnimatedBuilder (FestivoController)
+              ├── Home (Dashboard, Countdowns, Upcoming, Favorites, Quick Actions)
+              ├── Festivals (Search, Category & Month Filters, FestivalDetailScreen)
+              ├── Calendar (Monthly Grid & Yearly Overview via FestivalCalendarService)
+              ├── Activities (Customizable Checklists & Overall Progress)
+              └── Profile (Editable Profile, Reminders, App Settings, Language)
+```
 
 ---
 
-## Latest Release & APK
+## Technologies Used
 
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
+| Category | Technology / Package |
+|---|---|
+| **Framework & Language** | Flutter, Dart (`sdk: ^3.14.3`) |
+| **UI & Design** | Material 3 (`material_ui`), `FestivoColors` theme extension, responsive `NavigationBar` / `NavigationRail` |
+| **State Management** | `ChangeNotifier` (`FestivoController`) + `ValueNotifier` (`appShellNotifier`) |
+| **Local Storage** | `shared_preferences` (`^2.5.3`) with cached instances & safe JSON validation |
+| **Notifications** | `flutter_local_notifications` (`^23.2.0`), `timezone` (`^0.11.2`) |
+| **Native Sharing** | `share_plus` (`^13.3.1`) |
+| **Testing & Quality** | `flutter_test`, `flutter analyze`, `flutter_lints` (`^6.0.0`) |
+| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` two-commit workflow) |
 
 ---
 
@@ -101,67 +77,81 @@ To set a custom Android app icon:
 
 ```text
 .
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
-├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
+├── Source-Code/
+│   ├── android/                    # Android Gradle & Manifest (com.bathri.festivo)
+│   ├── assets/images/              # Bundled category-themed festival banner PNGs
+│   ├── lib/
+│   │   ├── core/                   # Constants, spacing tokens, l10n (EN/TA), validators
+│   │   ├── models/                 # Festival, ChecklistTask, ReminderSettings, UserProfile, AppSettings
+│   │   ├── providers/              # FestivoController state & business logic
+│   │   ├── routes/                 # AppTab & AppRoutes with animated transitions
+│   │   ├── screens/                # Home, Festivals, Calendar, Planner, Profile, FestivalDetail
+│   │   ├── services/               # Repository, CalendarService, NotificationService, ShareService, Storage
+│   │   ├── theme/                  # AppTheme (light/dark) & FestivoColors extension
+│   │   ├── widgets/                # FestivalCard, FestivalImage, CountdownCard, ProgressCard, StateViews
+│   │   ├── app.dart                # FestivoApp root shell
+│   │   └── main.dart               # App entry point
+│   ├── test/                       # 10 unit & widget test suites (57 tests)
+│   └── pubspec.yaml                # Project metadata & dependencies
+├── apk/                            # Release APK output directory
+├── assets/                         # Repository screenshots & icon assets
+├── CHANGELOG.md                    # Commit-by-commit progression history
+└── README.md                       # Complete project documentation
 ```
 
 ---
 
-## Getting Started (How to Run)
+## Setup Instructions
 
 ### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
-- Git
+- **Flutter SDK** (Dart `^3.14.3`)
+- **Android Studio / Android SDK** with JDK 17 (for Android builds)
+- **Git**
 
 ### Run Locally
-```bash
+```powershell
 # 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
+git clone https://github.com/bathriprasath25bscit-dev/Festivo_.git
+cd Festivo_
 
 # 2. Install Flutter dependencies
 cd Source-Code
 flutter pub get
 
-# 3. Run the app
+# 3. Run static analysis & all tests
+flutter analyze
+flutter test
+
+# 4. Run on an Android device/emulator or Chrome
 flutter run
+# or: flutter run -d chrome --web-port=8080
 ```
+
+---
+
+## APK Build & Installation Details
 
 ### Build Release APK
-```bash
-cd Source-Code
+From `Source-Code/`:
+```powershell
 flutter build apk --release
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
+The compiled APK is generated at:
+`Source-Code/build/app/outputs/flutter-apk/app-release.apk`
 
----
-
-## Testing & Verification
-
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
-
----
-
-## Limitations & Future Scope
-
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
+### Install on an Android Device
+- **Via ADB (USB Debugging enabled):**
+  ```powershell
+  adb install -r Source-Code/build/app/outputs/flutter-apk/app-release.apk
+  ```
+- **Manual Installation:**
+  1. Copy `app-release.apk` to your Android device.
+  2. Open the `.apk` file from the device's file manager.
+  3. Allow **Install from unknown sources** if prompted, then tap **Install**.
+  4. Launch **Festivo** (`com.bathri.festivo`).
 
 ---
 
 ## Changelog
 
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+Every milestone and commit is tracked in [CHANGELOG.md](CHANGELOG.md).
