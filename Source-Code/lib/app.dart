@@ -2,9 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/constants/app_constants.dart';
 import 'providers/festivo_controller.dart';
+import 'routes/app_routes.dart';
 import 'screens/calendar_screen.dart';
+import 'screens/festivals_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/planner_screen.dart';
+import 'screens/profile_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/responsive_layout.dart';
 
@@ -32,6 +35,10 @@ class _FestivoAppState extends State<FestivoApp> {
     super.dispose();
   }
 
+  void _selectTab(AppTab tab) {
+    setState(() => _selectedIndex = tab.tabIndex);
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -40,13 +47,19 @@ class _FestivoAppState extends State<FestivoApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
+      onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
+        settings,
+        controller: _controller,
+      ),
       home: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {
           final pages = <Widget>[
-            HomeScreen(controller: _controller),
+            HomeScreen(controller: _controller, onSelectTab: _selectTab),
+            FestivalsScreen(controller: _controller),
             CalendarScreen(controller: _controller),
             PlannerScreen(controller: _controller),
+            ProfileScreen(controller: _controller),
           ];
 
           return LayoutBuilder(
@@ -61,19 +74,29 @@ class _FestivoAppState extends State<FestivoApp> {
                     onDestinationSelected: (index) => setState(() => _selectedIndex = index),
                     destinations: const [
                       NavigationDestination(
-                        icon: Icon(Icons.explore_outlined),
-                        selectedIcon: Icon(Icons.explore),
-                        label: 'Explore',
+                        icon: Icon(Icons.home_outlined),
+                        selectedIcon: Icon(Icons.home),
+                        label: 'Home',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.celebration_outlined),
+                        selectedIcon: Icon(Icons.celebration),
+                        label: 'Festivals',
                       ),
                       NavigationDestination(
                         icon: Icon(Icons.calendar_month_outlined),
                         selectedIcon: Icon(Icons.calendar_month),
-                        label: 'Dates',
+                        label: 'Calendar',
                       ),
                       NavigationDestination(
                         icon: Icon(Icons.checklist_outlined),
                         selectedIcon: Icon(Icons.checklist),
-                        label: 'Planner',
+                        label: 'Activities',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.person_outline),
+                        selectedIcon: Icon(Icons.person),
+                        label: 'Profile',
                       ),
                     ],
                   ),
@@ -89,19 +112,29 @@ class _FestivoAppState extends State<FestivoApp> {
                       labelType: NavigationRailLabelType.all,
                       destinations: const [
                         NavigationRailDestination(
-                          icon: Icon(Icons.explore_outlined),
-                          selectedIcon: Icon(Icons.explore),
-                          label: Text('Explore'),
+                          icon: Icon(Icons.home_outlined),
+                          selectedIcon: Icon(Icons.home),
+                          label: Text('Home'),
+                        ),
+                        NavigationRailDestination(
+                          icon: Icon(Icons.celebration_outlined),
+                          selectedIcon: Icon(Icons.celebration),
+                          label: Text('Festivals'),
                         ),
                         NavigationRailDestination(
                           icon: Icon(Icons.calendar_month_outlined),
                           selectedIcon: Icon(Icons.calendar_month),
-                          label: Text('Dates'),
+                          label: Text('Calendar'),
                         ),
                         NavigationRailDestination(
                           icon: Icon(Icons.checklist_outlined),
                           selectedIcon: Icon(Icons.checklist),
-                          label: Text('Planner'),
+                          label: Text('Activities'),
+                        ),
+                        NavigationRailDestination(
+                          icon: Icon(Icons.person_outline),
+                          selectedIcon: Icon(Icons.person),
+                          label: Text('Profile'),
                         ),
                       ],
                     ),

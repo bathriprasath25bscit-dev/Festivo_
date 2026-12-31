@@ -3,147 +3,89 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants/app_constants.dart';
 import '../providers/festivo_controller.dart';
 import '../routes/app_routes.dart';
-import '../services/festival_repository.dart';
+import '../theme/app_theme.dart';
 import '../widgets/festival_card.dart';
 import '../widgets/festive_hero_banner.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/section_header.dart';
 
-/// Home screen for exploring Tamil festivals by search and category.
+/// Home dashboard with featured celebrations and quick navigation actions.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.controller});
+  const HomeScreen({
+    super.key,
+    required this.controller,
+    required this.onSelectTab,
+  });
 
   final FestivoController controller;
+  final ValueChanged<AppTab> onSelectTab;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final festivals = controller.filteredFestivals;
+    final festivo = theme.extension<FestivoColors>() ?? FestivoColors.light;
+    final featured = controller.allFestivals.take(2).toList();
 
     return SafeArea(
       child: ResponsiveContainer(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = ResponsiveBreakpoints.gridColumns(constraints.maxWidth);
-
-            return CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.only(top: 16, bottom: 12),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        FestiveHeroBanner(
-                          title: AppConstants.appName,
-                          subtitle: AppConstants.tagline,
-                          festivalCount: controller.allFestivals.length,
-                        ),
-                        const SizedBox(height: 16),
-                        TextField(
-                          onChanged: controller.setSearchQuery,
-                          decoration: InputDecoration(
-                            hintText: 'Search Tamil festivals or months...',
-                            prefixIcon: const Icon(Icons.search),
-                            filled: true,
-                            fillColor: colors.surfaceContainerLow,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          height: 40,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: FestivalRepository.categories.length,
-                            separatorBuilder: (_, _) => const SizedBox(width: 8),
-                            itemBuilder: (context, index) {
-                              final category = FestivalRepository.categories[index];
-                              final selected = controller.selectedCategory == category;
-                              return ChoiceChip(
-                                label: Text(category),
-                                selected: selected,
-                                onSelected: (_) => controller.setCategory(category),
-                              );
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        SectionHeader(
-                          title: 'Explore Celebrations',
-                          subtitle: 'Tap a festival for traditions, guides & checklists',
-                          trailing: Text(
-                            '${festivals.length} shown',
-                            style: theme.textTheme.labelMedium?.copyWith(
-                              color: colors.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          children: [
+            FestiveHeroBanner(
+              title: AppConstants.appName,
+              subtitle: AppConstants.tagline,
+              festivalCount: controller.allFestivals.length,
+            ),
+            const SizedBox(height: 20),
+            const SectionHeader(
+              title: 'Quick Actions',
+              subtitle: 'Jump directly to festivals, dates, or activity checklists',
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                ActionChip(
+                  avatar: Icon(Icons.celebration_outlined, size: 18, color: festivo.kungumam),
+                  label: const Text('Browse Festivals'),
+                  onPressed: () => onSelectTab(AppTab.festivals),
                 ),
-                if (festivals.isEmpty)
-                  const SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: Text('No festivals match your search.'),
-                    ),
-                  )
-                else if (columns == 1)
-                  SliverPadding(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    sliver: SliverList.separated(
-                      itemCount: festivals.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final festival = festivals[index];
-                        return FestivalCard(
-                          festival: festival,
-                          completedTasks: controller.completedCountFor(festival),
-                          onTap: () => AppRoutes.openFestivalDetail(
-                            context,
-                            festival: festival,
-                            controller: controller,
-                          ),
-                        );
-                      },
-                    ),
-                  )
-                else
-                  SliverPadding(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    sliver: SliverGrid(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: columns,
-                        crossAxisSpacing: 16,
-                        mainAxisSpacing: 16,
-                        mainAxisExtent: 235,
-                      ),
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final festival = festivals[index];
-                          return FestivalCard(
-                            festival: festival,
-                            completedTasks: controller.completedCountFor(festival),
-                            onTap: () => AppRoutes.openFestivalDetail(
-                              context,
-                              festival: festival,
-                              controller: controller,
-                            ),
-                          );
-                        },
-                        childCount: festivals.length,
-                      ),
-                    ),
-                  ),
+                ActionChip(
+                  avatar: Icon(Icons.calendar_month_outlined, size: 18, color: festivo.peacockTeal),
+                  label: const Text('View Calendar'),
+                  onPressed: () => onSelectTab(AppTab.calendar),
+                ),
+                ActionChip(
+                  avatar: Icon(Icons.checklist_outlined, size: 18, color: festivo.manjalGold),
+                  label: const Text('Plan Activities'),
+                  onPressed: () => onSelectTab(AppTab.activities),
+                ),
               ],
-            );
-          },
+            ),
+            const SizedBox(height: 24),
+            SectionHeader(
+              title: 'Featured Celebrations',
+              subtitle: 'Highlights from the Tamil festival year',
+              trailing: TextButton(
+                onPressed: () => onSelectTab(AppTab.festivals),
+                child: const Text('See all'),
+              ),
+            ),
+            const SizedBox(height: 12),
+            for (final festival in featured) ...[
+              FestivalCard(
+                festival: festival,
+                completedTasks: controller.completedCountFor(festival),
+                onTap: () => AppRoutes.openFestivalDetail(
+                  context,
+                  festival: festival,
+                  controller: controller,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ],
         ),
       ),
     );
