@@ -50,7 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final totalTasks = widget.controller.allFestivals.fold<int>(
       0,
-      (sum, f) => sum + f.checklist.length,
+      (sum, f) => sum + widget.controller.tasksFor(f).length,
     );
     final doneTasks = widget.controller.allFestivals.fold<int>(
       0,

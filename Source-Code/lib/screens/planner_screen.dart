@@ -1,14 +1,39 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/festival.dart';
 import '../providers/festivo_controller.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/section_header.dart';
 
-/// Interactive celebration planner with checklists grouped by festival.
+/// Interactive celebration planner supporting create, edit, complete, and delete of activities.
 class PlannerScreen extends StatelessWidget {
   const PlannerScreen({super.key, required this.controller});
 
   final FestivoController controller;
+
+  Future<void> _showActivityDialog(
+    BuildContext context, {
+    required Festival festival,
+    ChecklistTask? existing,
+  }) async {
+    final isEditing = existing != null;
+
+    final result = await showDialog<String>(
+      context: context,
+      builder: (_) => _ActivityDialog(
+        title: isEditing ? 'Edit Activity' : 'Add Activity for ${festival.name}',
+        initialValue: existing?.title ?? '',
+        confirmLabel: isEditing ? 'Save' : 'Add',
+      ),
+    );
+
+    if (result == null || result.trim().isEmpty) return;
+    if (isEditing) {
+      await controller.editActivity(festival.id, existing.id, result);
+    } else {
+      await controller.addActivity(festival.id, result);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,13 +51,14 @@ class PlannerScreen extends StatelessWidget {
             if (index == 0) {
               return const SectionHeader(
                 title: 'Activity Planner',
-                subtitle: 'Track preparations and rituals using simple festival checklists.',
+                subtitle: 'Create, edit, complete, and manage festival preparation tasks.',
               );
             }
 
             final festival = festivals[index - 1];
+            final tasks = controller.tasksFor(festival);
             final completed = controller.completedCountFor(festival);
-            final total = festival.checklist.length;
+            final total = tasks.length;
 
             return Card(
               child: Padding(
@@ -57,6 +83,11 @@ class PlannerScreen extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+                        IconButton(
+                          tooltip: 'Add activity to ${festival.name}',
+                          icon: const Icon(Icons.add_circle_outline),
+                          onPressed: () => _showActivityDialog(context, festival: festival),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 8),
@@ -65,13 +96,35 @@ class PlannerScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     const SizedBox(height: 8),
-                    for (final task in festival.checklist)
-                      CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        dense: true,
-                        value: controller.isTaskCompleted(task.id),
-                        title: Text(task.title),
-                        onChanged: (_) => controller.toggleTask(task.id),
+                    for (final task in tasks)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: CheckboxListTile(
+                              contentPadding: EdgeInsets.zero,
+                              dense: true,
+                              value: controller.isTaskCompleted(task.id),
+                              title: Text(task.title),
+                              onChanged: (_) => controller.toggleTask(task.id),
+                            ),
+                          ),
+                          if (task.isCustom) ...[
+                            IconButton(
+                              tooltip: 'Edit ${task.title}',
+                              icon: const Icon(Icons.edit_outlined, size: 18),
+                              onPressed: () => _showActivityDialog(
+                                context,
+                                festival: festival,
+                                existing: task,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Delete ${task.title}',
+                              icon: const Icon(Icons.delete_outline, size: 18),
+                              onPressed: () => controller.deleteActivity(festival.id, task.id),
+                            ),
+                          ],
+                        ],
                       ),
                   ],
                 ),
@@ -80,6 +133,63 @@ class PlannerScreen extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+class _ActivityDialog extends StatefulWidget {
+  const _ActivityDialog({
+    required this.title,
+    required this.initialValue,
+    required this.confirmLabel,
+  });
+
+  final String title;
+  final String initialValue;
+  final String confirmLabel;
+
+  @override
+  State<_ActivityDialog> createState() => _ActivityDialogState();
+}
+
+class _ActivityDialogState extends State<_ActivityDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: const InputDecoration(
+          labelText: 'Preparation activity',
+          hintText: 'e.g., Buy mango leaf garlands',
+        ),
+        onSubmitted: (value) => Navigator.of(context).pop(value),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: Text(widget.confirmLabel),
+        ),
+      ],
     );
   }
 }

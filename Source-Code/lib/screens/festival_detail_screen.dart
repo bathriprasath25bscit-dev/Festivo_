@@ -25,8 +25,9 @@ class FestivalDetailScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {
+        final tasks = controller.tasksFor(festival);
         final completed = controller.completedCountFor(festival);
-        final total = festival.checklist.length;
+        final total = tasks.length;
 
         return Scaffold(
           body: CustomScrollView(
@@ -231,7 +232,7 @@ class FestivalDetailScreen extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               const SizedBox(height: 8),
-                              for (final task in festival.checklist)
+                              for (final task in tasks)
                                 CheckboxListTile(
                                   contentPadding: EdgeInsets.zero,
                                   dense: true,

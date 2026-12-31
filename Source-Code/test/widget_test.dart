@@ -333,4 +333,47 @@ void main() {
     expect(find.text('Favorite Festivals'), findsOneWidget);
     expect(find.text('1 saved'), findsOneWidget);
   });
+
+  testWidgets('Planner creates, edits, completes, and deletes custom preparation activities',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const FestivoApp());
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Activities')));
+    await tester.pumpAndSettle();
+
+    // Create a custom activity for Thai Pongal
+    await tester.tap(find.byTooltip('Add activity to Thai Pongal'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Make kolam powder');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('Make kolam powder'), findsOneWidget);
+
+    // Edit the custom activity
+    await tester.tap(find.byTooltip('Edit Make kolam powder'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Prepare rice flour kolam');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Prepare rice flour kolam'), findsOneWidget);
+
+    // Complete it
+    await tester.tap(find.text('Prepare rice flour kolam'));
+    await tester.pumpAndSettle();
+    expect(find.text('1/5 done'), findsOneWidget);
+
+    // Delete it
+    await tester.tap(find.byTooltip('Delete Prepare rice flour kolam'));
+    await tester.pumpAndSettle();
+    expect(find.text('Prepare rice flour kolam'), findsNothing);
+    expect(find.text('0/4 done'), findsOneWidget);
+  });
 }
