@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:festivo/models/festival.dart';
@@ -148,6 +149,29 @@ void main() {
     expect(second.userProfile.displayName, 'Bathri');
     expect(second.userProfile.region, 'Singapore');
     expect(second.userProfile.preferredCategory, 'Harvest');
+    second.dispose();
+  });
+
+  test('FestivoController updates and persists AppSettings locally', () async {
+    SharedPreferences.setMockInitialValues({});
+    final first = FestivoController();
+    await first.init();
+    expect(first.appSettings.themeMode, ThemeMode.system);
+    expect(first.appSettings.showCompletedFestivals, isTrue);
+
+    await first.updateAppSettings(
+      themeMode: ThemeMode.dark,
+      showCompletedFestivals: false,
+      showTamilScript: false,
+    );
+    expect(first.appSettings.themeMode, ThemeMode.dark);
+    first.dispose();
+
+    final second = FestivoController();
+    await second.init();
+    expect(second.appSettings.themeMode, ThemeMode.dark);
+    expect(second.appSettings.showCompletedFestivals, isFalse);
+    expect(second.appSettings.showTamilScript, isFalse);
     second.dispose();
   });
 }

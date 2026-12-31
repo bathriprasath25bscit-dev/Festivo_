@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../models/app_settings.dart';
 import '../models/festival.dart';
 import '../models/reminder_settings.dart';
 import '../models/user_profile.dart';
@@ -40,6 +41,7 @@ class FestivoController extends ChangeNotifier {
   ReminderSettings _reminderSettings = const ReminderSettings();
   List<UserReminder> _userReminders = const [];
   UserProfile _userProfile = const UserProfile();
+  AppSettings _appSettings = const AppSettings();
   bool _initialized = false;
   int _nextTaskSeq = 1;
   int _nextReminderSeq = 1;
@@ -62,6 +64,7 @@ class FestivoController extends ChangeNotifier {
   ReminderSettings get reminderSettings => _reminderSettings;
   List<UserReminder> get userReminders => List.unmodifiable(_userReminders);
   UserProfile get userProfile => _userProfile;
+  AppSettings get appSettings => _appSettings;
   NotificationPermissionStatus get notificationPermission =>
       _notifications.permissionStatus;
 
@@ -93,6 +96,7 @@ class FestivoController extends ChangeNotifier {
     _reminderSettings = await _reminderStorage.loadSettings();
     _userReminders = await _reminderStorage.loadUserReminders();
     _userProfile = await _profileStorage.loadProfile();
+    _appSettings = await _profileStorage.loadAppSettings();
     await _notifications.initialize();
     _initialized = true;
     notifyListeners();
@@ -111,6 +115,20 @@ class FestivoController extends ChangeNotifier {
     );
     notifyListeners();
     await _profileStorage.saveProfile(_userProfile);
+  }
+
+  Future<void> updateAppSettings({
+    ThemeMode? themeMode,
+    bool? showCompletedFestivals,
+    bool? showTamilScript,
+  }) async {
+    _appSettings = _appSettings.copyWith(
+      themeMode: themeMode,
+      showCompletedFestivals: showCompletedFestivals,
+      showTamilScript: showTamilScript,
+    );
+    notifyListeners();
+    await _profileStorage.saveAppSettings(_appSettings);
   }
 
   Future<NotificationPermissionStatus> requestNotificationPermission() async {

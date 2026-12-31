@@ -277,6 +277,79 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.tune_outlined, color: festivo.peacockTeal),
+                        const SizedBox(width: 8),
+                        Text(
+                          'App Settings',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Appearance',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<ThemeMode>(
+                        segments: const [
+                          ButtonSegment(
+                            value: ThemeMode.system,
+                            label: Text('System'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.light,
+                            label: Text('Light'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeMode.dark,
+                            label: Text('Dark'),
+                          ),
+                        ],
+                        selected: {controller.appSettings.themeMode},
+                        onSelectionChanged: (selection) => controller.updateAppSettings(
+                          themeMode: selection.first,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Show completed festivals'),
+                      subtitle: const Text('Display observed festivals on the Home dashboard'),
+                      value: controller.appSettings.showCompletedFestivals,
+                      onChanged: (value) => controller.updateAppSettings(
+                        showCompletedFestivals: value,
+                      ),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Show Tamil script labels'),
+                      subtitle: const Text('Include Tamil festival names and month titles'),
+                      value: controller.appSettings.showTamilScript,
+                      onChanged: (value) => controller.updateAppSettings(
+                        showTamilScript: value,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
               child: ListTile(
                 leading: Icon(Icons.auto_stories_outlined, color: festivo.peacockTeal),
                 title: const Text(AppConstants.appName),

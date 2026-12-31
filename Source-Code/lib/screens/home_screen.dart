@@ -114,7 +114,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
             ),
-            if (completedThisYear.isNotEmpty) ...[
+            if (widget.controller.appSettings.showCompletedFestivals &&
+                completedThisYear.isNotEmpty) ...[
               const SizedBox(height: 22),
               SectionHeader(
                 title: 'Completed in ${now.year}',

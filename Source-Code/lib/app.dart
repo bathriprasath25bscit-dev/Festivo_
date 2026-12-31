@@ -41,28 +41,28 @@ class _FestivoAppState extends State<FestivoApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: AppConstants.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
-      onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
-        settings,
-        controller: _controller,
-      ),
-      home: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          final pages = <Widget>[
-            HomeScreen(controller: _controller, onSelectTab: _selectTab),
-            FestivalsScreen(controller: _controller),
-            CalendarScreen(controller: _controller),
-            PlannerScreen(controller: _controller),
-            ProfileScreen(controller: _controller),
-          ];
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final pages = <Widget>[
+          HomeScreen(controller: _controller, onSelectTab: _selectTab),
+          FestivalsScreen(controller: _controller),
+          CalendarScreen(controller: _controller),
+          PlannerScreen(controller: _controller),
+          ProfileScreen(controller: _controller),
+        ];
 
-          return LayoutBuilder(
+        return MaterialApp(
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: _controller.appSettings.themeMode,
+          onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
+            settings,
+            controller: _controller,
+          ),
+          home: LayoutBuilder(
             builder: (context, constraints) {
               final isCompact = ResponsiveBreakpoints.isCompact(constraints.maxWidth);
 
@@ -146,9 +146,9 @@ class _FestivoAppState extends State<FestivoApp> {
                 ),
               );
             },
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
