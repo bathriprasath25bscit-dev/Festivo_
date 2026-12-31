@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/festival.dart';
 import '../providers/festivo_controller.dart';
+import '../widgets/checklist_progress_card.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/section_header.dart';
 
@@ -49,9 +50,21 @@ class PlannerScreen extends StatelessWidget {
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             if (index == 0) {
-              return const SectionHeader(
-                title: 'Activity Planner',
-                subtitle: 'Create, edit, complete, and manage festival preparation tasks.',
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SectionHeader(
+                    title: 'Activity Planner',
+                    subtitle: 'Create, edit, complete, and manage festival preparation tasks.',
+                  ),
+                  const SizedBox(height: 12),
+                  ChecklistProgressCard(
+                    completedTasks: controller.totalCompletedCount,
+                    totalTasks: controller.totalTaskCount,
+                    completedFestivals: controller.completedFestivalsCount,
+                    totalFestivals: festivals.length,
+                  ),
+                ],
               );
             }
 

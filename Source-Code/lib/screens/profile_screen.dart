@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants/app_constants.dart';
 import '../providers/festivo_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/checklist_progress_card.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/section_header.dart';
 
@@ -18,14 +19,8 @@ class ProfileScreen extends StatelessWidget {
     final colors = theme.colorScheme;
     final festivo = theme.extension<FestivoColors>() ?? FestivoColors.light;
 
-    final totalTasks = controller.allFestivals.fold<int>(
-      0,
-      (sum, festival) => sum + festival.checklist.length,
-    );
-    final completedTasks = controller.allFestivals.fold<int>(
-      0,
-      (sum, festival) => sum + controller.completedCountFor(festival),
-    );
+    final totalTasks = controller.totalTaskCount;
+    final completedTasks = controller.totalCompletedCount;
 
     return SafeArea(
       child: ResponsiveContainer(
@@ -70,12 +65,11 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                leading: Icon(Icons.checklist_rounded, color: festivo.manjalGold),
-                title: const Text('Checklist Progress'),
-                subtitle: Text('$completedTasks of $totalTasks preparation tasks completed'),
-              ),
+            ChecklistProgressCard(
+              completedTasks: completedTasks,
+              totalTasks: totalTasks,
+              completedFestivals: controller.completedFestivalsCount,
+              totalFestivals: controller.allFestivals.length,
             ),
             const SizedBox(height: 12),
             Card(

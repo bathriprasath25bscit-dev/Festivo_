@@ -417,4 +417,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Planning Checklist (0/5 completed)'), findsOneWidget);
   });
+
+  testWidgets('Planner and Profile display Overall Preparation Progress card', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const FestivoApp());
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Activities')));
+    await tester.pumpAndSettle();
+    expect(find.text('Overall Preparation Progress'), findsOneWidget);
+
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
+    await tester.pumpAndSettle();
+    expect(find.text('Overall Preparation Progress'), findsWidgets);
+  });
 }

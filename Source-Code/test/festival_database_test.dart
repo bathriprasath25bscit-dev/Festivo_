@@ -105,4 +105,26 @@ void main() {
     expect(second.isTaskCompleted(customTask.id), isFalse);
     second.dispose();
   });
+
+  test('FestivoController computes overall checklist progress and completed festivals', () async {
+    SharedPreferences.setMockInitialValues({});
+    final controller = FestivoController();
+    await controller.init();
+
+    expect(controller.totalCompletedCount, 0);
+    expect(controller.overallProgress, 0.0);
+    expect(controller.completedFestivalsCount, 0);
+
+    final puthandu = FestivalRepository.byId('puthandu')!;
+    for (final task in puthandu.checklist) {
+      await controller.toggleTask(task.id);
+    }
+
+    expect(controller.completedCountFor(puthandu), puthandu.checklist.length);
+    expect(controller.completionProgressFor(puthandu), 1.0);
+    expect(controller.completedFestivalsCount, 1);
+    expect(controller.totalCompletedCount, puthandu.checklist.length);
+    expect(controller.overallProgress, greaterThan(0));
+    controller.dispose();
+  });
 }
