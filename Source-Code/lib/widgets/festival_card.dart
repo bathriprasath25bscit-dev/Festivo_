@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/festival.dart';
+import '../theme/app_theme.dart';
 
 /// Displays a summary card for a Tamil festival.
 class FestivalCard extends StatelessWidget {
@@ -19,9 +20,9 @@ class FestivalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final festivo = theme.extension<FestivoColors>() ?? FestivoColors.light;
 
     return Card(
-      color: colors.surfaceContainerLow,
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
@@ -35,19 +36,19 @@ class FestivalCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: colors.primaryContainer,
+                      color: festivo.sandalwood,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       festival.category,
                       style: theme.textTheme.labelMedium?.copyWith(
-                        color: colors.onPrimaryContainer,
-                        fontWeight: FontWeight.w600,
+                        color: festivo.kungumam,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                   const Spacer(),
-                  Icon(Icons.calendar_today_outlined, size: 14, color: colors.primary),
+                  Icon(Icons.calendar_today_outlined, size: 14, color: festivo.peacockTeal),
                   const SizedBox(width: 6),
                   Text(
                     festival.dateLabel,
@@ -58,21 +59,20 @@ class FestivalCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              Text(
-                festival.name,
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
+              Text(festival.name, style: theme.textTheme.titleLarge),
               const SizedBox(height: 2),
               Text(
                 '${festival.tamilName} • ${festival.tamilMonth}',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.primary,
+                  color: festivo.kungumam,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 festival.shortDescription,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -80,7 +80,7 @@ class FestivalCard extends StatelessWidget {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Icon(Icons.checklist_outlined, size: 16, color: colors.secondary),
+                  Icon(Icons.checklist_outlined, size: 16, color: festivo.manjalGold),
                   const SizedBox(width: 6),
                   Text(
                     '$completedTasks/${festival.checklist.length} planned',
@@ -92,12 +92,11 @@ class FestivalCard extends StatelessWidget {
                   Text(
                     'Explore',
                     style: theme.textTheme.labelLarge?.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w600,
+                      color: festivo.kungumam,
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Icon(Icons.arrow_forward_rounded, size: 16, color: colors.primary),
+                  Icon(Icons.arrow_forward_rounded, size: 16, color: festivo.kungumam),
                 ],
               ),
             ],

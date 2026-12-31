@@ -6,6 +6,7 @@ import 'screens/calendar_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/planner_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/responsive_layout.dart';
 
 /// Root widget for the Festivo Tamil festivals application.
 class FestivoApp extends StatefulWidget {
@@ -48,29 +49,70 @@ class _FestivoAppState extends State<FestivoApp> {
             PlannerScreen(controller: _controller),
           ];
 
-          return Scaffold(
-            body: IndexedStack(index: _selectedIndex, children: pages),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.explore_outlined),
-                  selectedIcon: Icon(Icons.explore),
-                  label: 'Explore',
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final isCompact = ResponsiveBreakpoints.isCompact(constraints.maxWidth);
+
+              if (isCompact) {
+                return Scaffold(
+                  body: IndexedStack(index: _selectedIndex, children: pages),
+                  bottomNavigationBar: NavigationBar(
+                    selectedIndex: _selectedIndex,
+                    onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                    destinations: const [
+                      NavigationDestination(
+                        icon: Icon(Icons.explore_outlined),
+                        selectedIcon: Icon(Icons.explore),
+                        label: 'Explore',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.calendar_month_outlined),
+                        selectedIcon: Icon(Icons.calendar_month),
+                        label: 'Dates',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.checklist_outlined),
+                        selectedIcon: Icon(Icons.checklist),
+                        label: 'Planner',
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              return Scaffold(
+                body: Row(
+                  children: [
+                    NavigationRail(
+                      selectedIndex: _selectedIndex,
+                      onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                      labelType: NavigationRailLabelType.all,
+                      destinations: const [
+                        NavigationRailDestination(
+                          icon: Icon(Icons.explore_outlined),
+                          selectedIcon: Icon(Icons.explore),
+                          label: Text('Explore'),
+                        ),
+                        NavigationRailDestination(
+                          icon: Icon(Icons.calendar_month_outlined),
+                          selectedIcon: Icon(Icons.calendar_month),
+                          label: Text('Dates'),
+                        ),
+                        NavigationRailDestination(
+                          icon: Icon(Icons.checklist_outlined),
+                          selectedIcon: Icon(Icons.checklist),
+                          label: Text('Planner'),
+                        ),
+                      ],
+                    ),
+                    const VerticalDivider(width: 1),
+                    Expanded(
+                      child: IndexedStack(index: _selectedIndex, children: pages),
+                    ),
+                  ],
                 ),
-                NavigationDestination(
-                  icon: Icon(Icons.calendar_month_outlined),
-                  selectedIcon: Icon(Icons.calendar_month),
-                  label: 'Dates',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.checklist_outlined),
-                  selectedIcon: Icon(Icons.checklist),
-                  label: 'Planner',
-                ),
-              ],
-            ),
+              );
+            },
           );
         },
       ),
