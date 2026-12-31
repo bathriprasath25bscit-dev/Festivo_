@@ -92,13 +92,17 @@ class FestivoController extends ChangeNotifier {
 
   Future<void> init() async {
     if (_initialized) return;
-    _completedTaskIds = await _storage.loadCompletedTaskIds();
-    _customTasksByFestival = await _storage.loadCustomTasksByFestival();
-    _favoriteIds = await _favoritesStorage.loadFavoriteIds();
-    _reminderSettings = await _reminderStorage.loadSettings();
-    _userReminders = await _reminderStorage.loadUserReminders();
-    _userProfile = await _profileStorage.loadProfile();
-    _appSettings = await _profileStorage.loadAppSettings();
+    try {
+      _completedTaskIds = await _storage.loadCompletedTaskIds();
+      _customTasksByFestival = await _storage.loadCustomTasksByFestival();
+      _favoriteIds = await _favoritesStorage.loadFavoriteIds();
+      _reminderSettings = await _reminderStorage.loadSettings();
+      _userReminders = await _reminderStorage.loadUserReminders();
+      _userProfile = await _profileStorage.loadProfile();
+      _appSettings = await _profileStorage.loadAppSettings();
+    } catch (_) {
+      // Keep bundled festival data and in-memory defaults accessible offline even if storage fails.
+    }
     await _notifications.initialize();
     _initialized = true;
     notifyListeners();

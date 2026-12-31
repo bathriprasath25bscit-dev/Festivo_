@@ -383,6 +383,14 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 12),
             Card(
               child: ListTile(
+                leading: Icon(Icons.offline_pin_outlined, color: festivo.peacockTeal),
+                title: Text(s.offlineReadyTitle),
+                subtitle: Text(s.offlineReadySub),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
                 leading: Icon(Icons.auto_stories_outlined, color: festivo.peacockTeal),
                 title: const Text(AppConstants.appName),
                 subtitle: const Text('Version 1.0.0 • com.bathri.festivo'),
