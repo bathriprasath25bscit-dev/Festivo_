@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0af94ee] - 2026-12-31 14:38:00 IST
+
+- **Progression**: `5dabe8b` --> `17d1b10` --> `0af94ee`
+- **Old Commit Hash**: `5dabe8b`
+- **New Commit Hash**: `0af94ee`
+- **Timestamp (IST)**: `2026-12-31 14:38:00 IST`
+- **Commit Message**: `feat(profile): add local editable profile with display name and preferences`
+
+### Progression Summary
+Created UserProfile model (displayName, region, preferredCategory) and ProfileStorageService for local persistence without mandatory account registration.
+Added userProfile and updateProfile() to FestivoController, and added an Edit Profile dialog in ProfileScreen.
+Added unit and widget tests in festival_database_test.dart and widget_test.dart (flutter analyze: 0 issues, 28/28 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit fulfills the profile half of Prompt 15 separately from app settings.
+
+---
+
 ## [5dabe8b] - 2026-12-31 14:28:00 IST
 
 - **Progression**: `94e3bbf` --> `40223a2` --> `5dabe8b`
