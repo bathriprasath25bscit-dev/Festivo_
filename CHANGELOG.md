@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1907f3f] - 2026-12-31 12:14:00 IST
+
+- **Progression**: `7b281b2` --> `40ed3d5` --> `1907f3f`
+- **Old Commit Hash**: `7b281b2`
+- **New Commit Hash**: `1907f3f`
+- **Timestamp (IST)**: `2026-12-31 12:14:00 IST`
+- **Commit Message**: `feat(arch): scaffold Festivo folder structure, models, theme, and screens`
+
+### Progression Summary
+Replaced the template calculator screens with Festivo's modular folder structure across core/, models/, services/, providers/, routes/, theme/, widgets/, and screens/.
+Added Festival and ChecklistTask models, curated Tamil festival data in FestivalRepository, and SharedPreferences checklist persistence.
+Implemented HomeScreen, CalendarScreen, PlannerScreen, FestivalDetailScreen, AppTheme, and updated widget_test.dart (flutter analyze: 0 issues, 1/1 test passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) captures the prompt requesting separate commits for project setup and architecture.
+The newer 2026-12-31__12-03-04.log file remains 1 byte with no additional keystrokes recorded during implementation.
+The architecture commit fulfills the second checkpoint of Prompt 1 with verified analysis and widget tests.
+
+---
+
 ## [7b281b2] - 2026-12-31 12:08:00 IST
 
 - **Progression**: `a95a8d8` --> `7b281b2`
