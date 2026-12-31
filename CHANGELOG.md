@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [94e3bbf] - 2026-12-31 14:12:00 IST
+
+- **Progression**: `a67036a` --> `1606ed4` --> `94e3bbf`
+- **Old Commit Hash**: `a67036a`
+- **New Commit Hash**: `94e3bbf`
+- **Timestamp (IST)**: `2026-12-31 14:12:00 IST`
+- **Commit Message**: `feat(notifications): configure local notifications plugin and permission handling`
+
+### Progression Summary
+Added flutter_local_notifications and timezone dependencies in pubspec.yaml, Android notification/boot/exact-alarm permissions in AndroidManifest.xml, and core library desugaring in build.gradle.kts.
+Created NotificationService and FlutterNotificationBackend in notification_service.dart with permission status checking, permission requests, and scheduling/cancellation methods.
+Added unit tests in notification_service_test.dart (flutter analyze: 0 issues, 24/24 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit fulfills the notification setup half of Prompt 14 separately from reminder scheduling.
+
+---
+
 ## [a67036a] - 2026-12-31 14:04:00 IST
 
 - **Progression**: `37e29b6` --> `0f3d6c0` --> `a67036a`
