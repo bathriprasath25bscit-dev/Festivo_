@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d49572a] - 2026-12-31 13:33:00 IST
+
+- **Progression**: `5fedebf` --> `1637a80` --> `d49572a`
+- **Old Commit Hash**: `5fedebf`
+- **New Commit Hash**: `d49572a`
+- **Timestamp (IST)**: `2026-12-31 13:33:00 IST`
+- **Commit Message**: `feat(filter): add month and category filters with clear-filter options`
+
+### Progression Summary
+Added selectedMonth, setMonth, hasActiveFilters, and clearFilters() to FestivoController so month, category, and search filters compose cleanly.
+Added a horizontal Month FilterChip bar (All Months, Jan–Dec), a Clear Filters header action, and a Clear All Filters empty-state button in FestivalsScreen.
+Added widget tests in widget_test.dart verifying combined month/category filtering and Clear All Filters (flutter analyze: 0 issues, 15/15 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit completes the filter half of Prompt 10.
+
+---
+
 ## [5fedebf] - 2026-12-31 13:28:00 IST
 
 - **Progression**: `19a22db` --> `c98196d` --> `5fedebf`
