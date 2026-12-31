@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5dabe8b] - 2026-12-31 14:28:00 IST
+
+- **Progression**: `94e3bbf` --> `40223a2` --> `5dabe8b`
+- **Old Commit Hash**: `94e3bbf`
+- **New Commit Hash**: `5dabe8b`
+- **Timestamp (IST)**: `2026-12-31 14:28:00 IST`
+- **Commit Message**: `feat(scheduling): add configurable festival and user reminder scheduling`
+
+### Progression Summary
+Added ReminderSettings and UserReminder models in reminder_settings.dart, plus ReminderStorageService for local persistence in SharedPreferences.
+Updated FestivoController with requestNotificationPermission(), updateReminderSettings(), addUserReminder(), deleteUserReminder(), and rescheduleReminders().
+Added Notifications & Reminders configuration (permission request, lead days, reminder time) and Custom Reminders management to ProfileScreen with unit and widget tests (flutter analyze: 0 issues, 26/26 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit completes the scheduling half of Prompt 14.
+
+---
+
 ## [94e3bbf] - 2026-12-31 14:12:00 IST
 
 - **Progression**: `a67036a` --> `1606ed4` --> `94e3bbf`
