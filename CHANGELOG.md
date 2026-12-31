@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [20007d1] - 2026-12-31 13:06:00 IST
+
+- **Progression**: `81d9e5c` --> `e81f61c` --> `20007d1`
+- **Old Commit Hash**: `81d9e5c`
+- **New Commit Hash**: `20007d1`
+- **Timestamp (IST)**: `2026-12-31 13:06:00 IST`
+- **Commit Message**: `feat(calendar): build monthly and yearly calendar UI with month and year navigation`
+
+### Progression Summary
+Upgraded CalendarScreen with a Monthly/Yearly SegmentedButton toggle and year selector dropdown (2025–2030).
+Implemented a 7-column Monthly grid highlighting festival days with kungumam dots, month navigation buttons, and tappable festival list tiles, plus a responsive 12-month Yearly overview grid.
+Added calendar widget tests in widget_test.dart verifying year selection, yearly-to-monthly jump, and month stepping (flutter analyze: 0 issues, 11/11 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit completes the Calendar UI half of Prompt 7.
+
+---
+
 ## [81d9e5c] - 2026-12-31 13:02:00 IST
 
 - **Progression**: `d7b1b34` --> `3590bae` --> `81d9e5c`
