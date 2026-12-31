@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:festivo/models/festival.dart';
+import 'package:festivo/providers/festivo_controller.dart';
 import 'package:festivo/services/festival_repository.dart';
 
 void main() {
@@ -45,5 +47,28 @@ void main() {
 
     final upcoming = FestivalRepository.upcomingFrom(DateTime(2026, 4, 1));
     expect(upcoming.first.id, 'puthandu');
+  });
+
+  test('FestivoController persists bookmarked favorites locally', () async {
+    SharedPreferences.setMockInitialValues({});
+
+    final first = FestivoController();
+    await first.init();
+    expect(first.favoriteFestivals, isEmpty);
+
+    await first.toggleFavorite('pongal');
+    await first.toggleFavorite('deepavali');
+    expect(first.isFavorite('pongal'), isTrue);
+    expect(first.favoriteFestivals.map((f) => f.id), containsAll(['pongal', 'deepavali']));
+    first.dispose();
+
+    // New controller instance restores persisted favorites from SharedPreferences
+    final second = FestivoController();
+    await second.init();
+    expect(second.isFavorite('pongal'), isTrue);
+    expect(second.isFavorite('deepavali'), isTrue);
+    await second.toggleFavorite('pongal');
+    expect(second.isFavorite('pongal'), isFalse);
+    second.dispose();
   });
 }

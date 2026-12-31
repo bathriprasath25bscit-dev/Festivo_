@@ -2,20 +2,26 @@ import 'package:flutter/foundation.dart';
 
 import '../models/festival.dart';
 import '../services/checklist_storage_service.dart';
+import '../services/favorites_storage_service.dart';
 import '../services/festival_calendar_service.dart';
 import '../services/festival_repository.dart';
 
-/// Manages festival search, month/category filtering, and checklist completion state.
+/// Manages festival search, month/category filtering, favorites, and checklist state.
 class FestivoController extends ChangeNotifier {
-  FestivoController({ChecklistStorageService? storage})
-      : _storage = storage ?? ChecklistStorageService();
+  FestivoController({
+    ChecklistStorageService? storage,
+    FavoritesStorageService? favoritesStorage,
+  })  : _storage = storage ?? ChecklistStorageService(),
+        _favoritesStorage = favoritesStorage ?? FavoritesStorageService();
 
   final ChecklistStorageService _storage;
+  final FavoritesStorageService _favoritesStorage;
 
   String _selectedCategory = 'All';
   int? _selectedMonth;
   String _searchQuery = '';
   Set<String> _completedTaskIds = <String>{};
+  Set<String> _favoriteIds = <String>{};
   bool _initialized = false;
 
   String get selectedCategory => _selectedCategory;
@@ -27,6 +33,11 @@ class FestivoController extends ChangeNotifier {
   bool get isInitialized => _initialized;
 
   List<Festival> get allFestivals => FestivalRepository.festivals;
+
+  Set<String> get favoriteIds => Set.unmodifiable(_favoriteIds);
+
+  List<Festival> get favoriteFestivals =>
+      allFestivals.where((festival) => _favoriteIds.contains(festival.id)).toList();
 
   List<Festival> get filteredFestivals {
     final query = _searchQuery.trim().toLowerCase();
@@ -51,6 +62,7 @@ class FestivoController extends ChangeNotifier {
   Future<void> init() async {
     if (_initialized) return;
     _completedTaskIds = await _storage.loadCompletedTaskIds();
+    _favoriteIds = await _favoritesStorage.loadFavoriteIds();
     _initialized = true;
     notifyListeners();
   }
@@ -83,6 +95,20 @@ class FestivoController extends ChangeNotifier {
     _selectedMonth = null;
     _searchQuery = '';
     notifyListeners();
+  }
+
+  bool isFavorite(String festivalId) => _favoriteIds.contains(festivalId);
+
+  Future<void> toggleFavorite(String festivalId) async {
+    final updated = Set<String>.from(_favoriteIds);
+    if (updated.contains(festivalId)) {
+      updated.remove(festivalId);
+    } else {
+      updated.add(festivalId);
+    }
+    _favoriteIds = updated;
+    notifyListeners();
+    await _favoritesStorage.saveFavoriteIds(updated);
   }
 
   bool isTaskCompleted(String taskId) => _completedTaskIds.contains(taskId);
