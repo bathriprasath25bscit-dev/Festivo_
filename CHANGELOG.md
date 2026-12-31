@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8dce0d7] - 2026-12-31 15:26:00 IST
+
+- **Progression**: `4657ea6` --> `bff13db` --> `8dce0d7`
+- **Old Commit Hash**: `4657ea6`
+- **New Commit Hash**: `8dce0d7`
+- **Timestamp (IST)**: `2026-12-31 15:26:00 IST`
+- **Commit Message**: `feat(validation): validate festival dates, inputs, profile fields, and stored data`
+
+### Progression Summary
+Created FestivoValidators in validators.dart for activity titles, display names, reminder notes, calendar date validation/clamping, and safe JSON decoding.
+Hardened Festival date helpers and ChecklistStorageService, ReminderStorageService, ProfileStorageService, and FestivoController against malformed or out-of-range stored data, and added Form/TextFormField validation to Planner, Detail, and Profile dialogs.
+Added validation_test.dart covering date clamping, corrupted SharedPreferences recovery, and dialog form errors (flutter analyze: 0 issues, 46/46 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit fulfills Prompt 21 by validating festival dates, activity inputs, profile fields, and stored data.
+
+---
+
 ## [4657ea6] - 2026-12-31 15:20:00 IST
 
 - **Progression**: `3ad46cf` --> `5a9d8bb` --> `4657ea6`
