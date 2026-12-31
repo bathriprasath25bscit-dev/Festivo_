@@ -3,18 +3,23 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/utils/validators.dart';
 import '../models/app_settings.dart';
 import '../models/user_profile.dart';
 
-/// Persists local user profile and app settings without requiring account registration.
+/// Persists local user profile and app settings with safe validation.
 class ProfileStorageService {
   Future<UserProfile> loadProfile() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(AppConstants.userProfileStorageKey);
-    if (raw == null || raw.isEmpty) return const UserProfile();
-    return UserProfile.fromMap(
-      Map<String, Object?>.from(jsonDecode(raw) as Map),
+    final decoded = FestivoValidators.safeDecodeJsonMap(
+      prefs.getString(AppConstants.userProfileStorageKey),
     );
+    if (decoded == null) return const UserProfile();
+    final parsed = UserProfile.fromMap(decoded);
+    if (FestivoValidators.validateDisplayName(parsed.displayName) != null) {
+      return parsed.copyWith(displayName: 'Festivo Explorer');
+    }
+    return parsed;
   }
 
   Future<void> saveProfile(UserProfile profile) async {
@@ -27,11 +32,11 @@ class ProfileStorageService {
 
   Future<AppSettings> loadAppSettings() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(AppConstants.appSettingsStorageKey);
-    if (raw == null || raw.isEmpty) return const AppSettings();
-    return AppSettings.fromMap(
-      Map<String, Object?>.from(jsonDecode(raw) as Map),
+    final decoded = FestivoValidators.safeDecodeJsonMap(
+      prefs.getString(AppConstants.appSettingsStorageKey),
     );
+    if (decoded == null) return const AppSettings();
+    return AppSettings.fromMap(decoded);
   }
 
   Future<void> saveAppSettings(AppSettings settings) async {

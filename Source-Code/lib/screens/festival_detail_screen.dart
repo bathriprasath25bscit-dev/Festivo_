@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/utils/validators.dart';
 import '../models/festival.dart';
 import '../providers/festivo_controller.dart';
 import '../theme/app_theme.dart';
@@ -414,6 +415,7 @@ class _ChecklistItemDialog extends StatefulWidget {
 }
 
 class _ChecklistItemDialogState extends State<_ChecklistItemDialog> {
+  final _formKey = GlobalKey<FormState>();
   late final TextEditingController _controller;
 
   @override
@@ -428,18 +430,29 @@ class _ChecklistItemDialogState extends State<_ChecklistItemDialog> {
     super.dispose();
   }
 
+  void _submit() {
+    if (_formKey.currentState?.validate() ?? false) {
+      Navigator.of(context).pop(_controller.text.trim());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(widget.title),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        decoration: const InputDecoration(
-          labelText: 'Checklist item',
-          hintText: 'e.g., Arrange brass kuthuvilakku',
+      content: Form(
+        key: _formKey,
+        child: TextFormField(
+          controller: _controller,
+          autofocus: true,
+          maxLength: FestivoValidators.maxActivityLength,
+          validator: FestivoValidators.validateActivityTitle,
+          decoration: const InputDecoration(
+            labelText: 'Checklist item',
+            hintText: 'e.g., Arrange brass kuthuvilakku',
+          ),
+          onFieldSubmitted: (_) => _submit(),
         ),
-        onSubmitted: (value) => Navigator.of(context).pop(value),
       ),
       actions: [
         TextButton(
@@ -447,7 +460,7 @@ class _ChecklistItemDialogState extends State<_ChecklistItemDialog> {
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text),
+          onPressed: _submit,
           child: Text(widget.confirmLabel),
         ),
       ],

@@ -1,3 +1,5 @@
+import '../core/utils/validators.dart';
+
 /// Lifecycle status of a festival relative to a reference date in the current year.
 enum FestivalStatus {
   ongoing,
@@ -78,11 +80,16 @@ class Festival {
         FestivalCategory.cultural => 'assets/images/cultural.png',
       };
 
-  /// Configured start date for [year].
-  DateTime occurrenceForYear(int year) => DateTime(year, month, day);
+  /// Configured start date for [year], safely clamped if needed.
+  DateTime occurrenceForYear(int year) =>
+      FestivoValidators.clampFestivalDate(year, month, day);
 
   /// Configured inclusive end date for [year] accounting for [durationDays].
-  DateTime endDateForYear(int year) => DateTime(year, month, day + durationDays - 1);
+  DateTime endDateForYear(int year) {
+    final start = occurrenceForYear(year);
+    final safeDuration = durationDays < 1 ? 1 : durationDays;
+    return start.add(Duration(days: safeDuration - 1));
+  }
 
   /// Returns whether this festival is currently taking place on [reference].
   bool isOngoingOn(DateTime reference) {
@@ -197,8 +204,8 @@ class ChecklistTask {
       };
 
   factory ChecklistTask.fromMap(Map<String, Object?> map) => ChecklistTask(
-        id: map['id']! as String,
-        title: map['title']! as String,
+        id: (map['id'] as String?) ?? '',
+        title: (map['title'] as String?) ?? '',
         isCustom: (map['isCustom'] as bool?) ?? false,
       );
 }

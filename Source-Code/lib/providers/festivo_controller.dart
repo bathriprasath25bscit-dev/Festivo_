@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_strings.dart';
+import '../core/utils/validators.dart';
 import '../models/app_settings.dart';
 import '../models/festival.dart';
 import '../models/reminder_settings.dart';
@@ -127,8 +128,12 @@ class FestivoController extends ChangeNotifier {
     String? preferredCategory,
   }) async {
     final trimmedName = displayName?.trim();
+    final validName = (trimmedName != null &&
+            FestivoValidators.validateDisplayName(trimmedName) == null)
+        ? trimmedName
+        : null;
     _userProfile = _userProfile.copyWith(
-      displayName: (trimmedName != null && trimmedName.isNotEmpty) ? trimmedName : null,
+      displayName: validName,
       region: region,
       preferredCategory: preferredCategory,
     );
@@ -184,7 +189,7 @@ class FestivoController extends ChangeNotifier {
     required DateTime scheduledAt,
   }) async {
     final trimmed = title.trim();
-    if (trimmed.isEmpty) return;
+    if (FestivoValidators.validateReminderNote(trimmed) != null) return;
     final reminder = UserReminder(
       id: 'rem_${festivalId}_${DateTime.now().microsecondsSinceEpoch}_${_nextReminderSeq++}',
       festivalId: festivalId,
@@ -364,7 +369,7 @@ class FestivoController extends ChangeNotifier {
 
   Future<void> addActivity(String festivalId, String title) async {
     final trimmed = title.trim();
-    if (trimmed.isEmpty) return;
+    if (FestivoValidators.validateActivityTitle(trimmed) != null) return;
     final id = 'custom_${festivalId}_${DateTime.now().microsecondsSinceEpoch}_${_nextTaskSeq++}';
     final task = ChecklistTask(id: id, title: trimmed, isCustom: true);
     final updatedList = List<ChecklistTask>.from(
@@ -380,7 +385,7 @@ class FestivoController extends ChangeNotifier {
 
   Future<void> editActivity(String festivalId, String taskId, String newTitle) async {
     final trimmed = newTitle.trim();
-    if (trimmed.isEmpty) return;
+    if (FestivoValidators.validateActivityTitle(trimmed) != null) return;
     final current = _customTasksByFestival[festivalId];
     if (current == null) return;
     final updatedList = current

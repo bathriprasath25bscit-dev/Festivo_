@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/l10n/app_strings.dart';
+import '../core/utils/validators.dart';
 import '../models/reminder_settings.dart';
 import '../models/user_profile.dart';
 import '../providers/festivo_controller.dart';
@@ -411,6 +412,7 @@ class _AddReminderDialog extends StatefulWidget {
 }
 
 class _AddReminderDialogState extends State<_AddReminderDialog> {
+  final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleController;
   String _festivalId = FestivalRepository.festivals.first.id;
   int _daysFromNow = 1;
@@ -427,48 +429,63 @@ class _AddReminderDialogState extends State<_AddReminderDialog> {
     super.dispose();
   }
 
+  void _submit() {
+    if (_formKey.currentState?.validate() ?? false) {
+      Navigator.of(context).pop((
+        festivalId: _festivalId,
+        title: _titleController.text.trim(),
+        daysFromNow: _daysFromNow,
+      ));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Add Festival Reminder'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          DropdownButtonFormField<String>(
-            initialValue: _festivalId,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Festival'),
-            items: [
-              for (final festival in FestivalRepository.festivals)
-                DropdownMenuItem(value: festival.id, child: Text(festival.name)),
-            ],
-            onChanged: (value) {
-              if (value != null) setState(() => _festivalId = value);
-            },
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _titleController,
-            autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Reminder note',
-              hintText: 'e.g., Buy fresh flowers & sugarcane',
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DropdownButtonFormField<String>(
+              initialValue: _festivalId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Festival'),
+              items: [
+                for (final festival in FestivalRepository.festivals)
+                  DropdownMenuItem(value: festival.id, child: Text(festival.name)),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _festivalId = value);
+              },
             ),
-          ),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<int>(
-            initialValue: _daysFromNow,
-            decoration: const InputDecoration(labelText: 'When'),
-            items: const [
-              DropdownMenuItem(value: 1, child: Text('Tomorrow')),
-              DropdownMenuItem(value: 3, child: Text('In 3 days')),
-              DropdownMenuItem(value: 7, child: Text('In 7 days')),
-            ],
-            onChanged: (value) {
-              if (value != null) setState(() => _daysFromNow = value);
-            },
-          ),
-        ],
+            const SizedBox(height: 10),
+            TextFormField(
+              controller: _titleController,
+              autofocus: true,
+              maxLength: FestivoValidators.maxReminderLength,
+              validator: FestivoValidators.validateReminderNote,
+              decoration: const InputDecoration(
+                labelText: 'Reminder note',
+                hintText: 'e.g., Buy fresh flowers & sugarcane',
+              ),
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<int>(
+              initialValue: _daysFromNow,
+              decoration: const InputDecoration(labelText: 'When'),
+              items: const [
+                DropdownMenuItem(value: 1, child: Text('Tomorrow')),
+                DropdownMenuItem(value: 3, child: Text('In 3 days')),
+                DropdownMenuItem(value: 7, child: Text('In 7 days')),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _daysFromNow = value);
+              },
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(
@@ -476,11 +493,7 @@ class _AddReminderDialogState extends State<_AddReminderDialog> {
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop((
-            festivalId: _festivalId,
-            title: _titleController.text,
-            daysFromNow: _daysFromNow,
-          )),
+          onPressed: _submit,
           child: const Text('Schedule'),
         ),
       ],
@@ -498,6 +511,7 @@ class _EditProfileDialog extends StatefulWidget {
 }
 
 class _EditProfileDialogState extends State<_EditProfileDialog> {
+  final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late String _region;
   late String _preferredCategory;
@@ -516,48 +530,65 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
     super.dispose();
   }
 
+  void _submit() {
+    if (_formKey.currentState?.validate() ?? false) {
+      Navigator.of(context).pop(
+        UserProfile(
+          displayName: _nameController.text.trim(),
+          region: _region,
+          preferredCategory: _preferredCategory,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Edit Profile'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _nameController,
-            autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Display name',
-              hintText: 'Your name',
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _nameController,
+              autofocus: true,
+              maxLength: FestivoValidators.maxDisplayNameLength,
+              validator: FestivoValidators.validateDisplayName,
+              decoration: const InputDecoration(
+                labelText: 'Display name',
+                hintText: 'Your name',
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<String>(
-            initialValue: _region,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Region'),
-            items: [
-              for (final region in UserProfile.regionOptions)
-                DropdownMenuItem(value: region, child: Text(region)),
-            ],
-            onChanged: (value) {
-              if (value != null) setState(() => _region = value);
-            },
-          ),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<String>(
-            initialValue: _preferredCategory,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Preferred category'),
-            items: [
-              for (final category in FestivalRepository.categories)
-                DropdownMenuItem(value: category, child: Text(category)),
-            ],
-            onChanged: (value) {
-              if (value != null) setState(() => _preferredCategory = value);
-            },
-          ),
-        ],
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: _region,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Region'),
+              items: [
+                for (final region in UserProfile.regionOptions)
+                  DropdownMenuItem(value: region, child: Text(region)),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _region = value);
+              },
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: _preferredCategory,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Preferred category'),
+              items: [
+                for (final category in FestivalRepository.categories)
+                  DropdownMenuItem(value: category, child: Text(category)),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _preferredCategory = value);
+              },
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(
@@ -565,13 +596,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop(
-            UserProfile(
-              displayName: _nameController.text,
-              region: _region,
-              preferredCategory: _preferredCategory,
-            ),
-          ),
+          onPressed: _submit,
           child: const Text('Save'),
         ),
       ],
