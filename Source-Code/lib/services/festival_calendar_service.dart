@@ -96,4 +96,29 @@ abstract final class FestivalCalendarService {
       for (var m = 1; m <= 12; m++) m: festivalsInMonth(year, m),
     };
   }
+
+  /// Returns festivals in [reference]'s year that are ongoing or upcoming, sorted soonest first.
+  static List<Festival> upcomingInYear(DateTime reference) {
+    final list = FestivalRepository.festivals
+        .where((f) => !f.isCompletedInYear(reference))
+        .toList();
+    list.sort((a, b) => a.daysUntil(reference).compareTo(b.daysUntil(reference)));
+    return list;
+  }
+
+  /// Returns festivals in [reference]'s year that have already completed, most recent first.
+  static List<Festival> completedInYear(DateTime reference) {
+    final list = FestivalRepository.festivals
+        .where((f) => f.isCompletedInYear(reference))
+        .toList();
+    list.sort(
+      (a, b) => b.endDateForYear(reference.year).compareTo(a.endDateForYear(reference.year)),
+    );
+    return list;
+  }
+
+  /// Formats a [DateTime] as e.g. "Jan 14, 2027".
+  static String formatShortDate(DateTime date) {
+    return '${shortMonthNames[date.month - 1]} ${date.day}, ${date.year}';
+  }
 }

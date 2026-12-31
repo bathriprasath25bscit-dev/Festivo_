@@ -1,3 +1,10 @@
+/// Lifecycle status of a festival relative to a reference date in the current year.
+enum FestivalStatus {
+  ongoing,
+  upcoming,
+  completed,
+}
+
 /// Structured categories for Tamil festivals.
 enum FestivalCategory {
   harvest('Harvest', 'அறுவடை'),
@@ -71,19 +78,47 @@ class Festival {
         FestivalCategory.cultural => 'assets/images/cultural.png',
       };
 
+  /// Configured start date for [year].
+  DateTime occurrenceForYear(int year) => DateTime(year, month, day);
+
+  /// Configured inclusive end date for [year] accounting for [durationDays].
+  DateTime endDateForYear(int year) => DateTime(year, month, day + durationDays - 1);
+
+  /// Returns whether this festival is currently taking place on [reference].
+  bool isOngoingOn(DateTime reference) {
+    final today = DateTime(reference.year, reference.month, reference.day);
+    final start = occurrenceForYear(reference.year);
+    final end = endDateForYear(reference.year);
+    return !today.isBefore(start) && !today.isAfter(end);
+  }
+
+  /// Returns whether this festival has already concluded in [reference]'s year.
+  bool isCompletedInYear(DateTime reference) {
+    final today = DateTime(reference.year, reference.month, reference.day);
+    return today.isAfter(endDateForYear(reference.year));
+  }
+
+  /// Returns [FestivalStatus] for [reference] within [reference.year].
+  FestivalStatus statusOn(DateTime reference) {
+    if (isOngoingOn(reference)) return FestivalStatus.ongoing;
+    if (isCompletedInYear(reference)) return FestivalStatus.completed;
+    return FestivalStatus.upcoming;
+  }
+
   /// Computes the next occurrence on or after [reference] (local date).
   DateTime nextOccurrence(DateTime reference) {
     final today = DateTime(reference.year, reference.month, reference.day);
-    final thisYear = DateTime(reference.year, month, day);
-    if (!thisYear.isBefore(today)) {
+    final thisYear = occurrenceForYear(reference.year);
+    if (!thisYear.isBefore(today) || isOngoingOn(today)) {
       return thisYear;
     }
-    return DateTime(reference.year + 1, month, day);
+    return occurrenceForYear(reference.year + 1);
   }
 
-  /// Number of days remaining from [reference] until the next occurrence.
+  /// Number of days remaining from [reference] until the next occurrence (0 if ongoing/today).
   int daysUntil(DateTime reference) {
     final today = DateTime(reference.year, reference.month, reference.day);
+    if (isOngoingOn(today)) return 0;
     return nextOccurrence(today).difference(today).inDays;
   }
 
