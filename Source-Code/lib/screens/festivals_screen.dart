@@ -210,6 +210,8 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                         return FestivalCard(
                           festival: festival,
                           completedTasks: widget.controller.completedCountFor(festival),
+                          isFavorite: widget.controller.isFavorite(festival.id),
+                          onToggleFavorite: () => widget.controller.toggleFavorite(festival.id),
                           onTap: () => AppRoutes.openFestivalDetail(
                             context,
                             festival: festival,
@@ -235,6 +237,8 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                           return FestivalCard(
                             festival: festival,
                             completedTasks: widget.controller.completedCountFor(festival),
+                            isFavorite: widget.controller.isFavorite(festival.id),
+                            onToggleFavorite: () => widget.controller.toggleFavorite(festival.id),
                             onTap: () => AppRoutes.openFestivalDetail(
                               context,
                               festival: festival,

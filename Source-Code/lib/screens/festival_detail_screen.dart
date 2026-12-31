@@ -36,6 +36,19 @@ class FestivalDetailScreen extends StatelessWidget {
                 pinned: true,
                 foregroundColor: Colors.white,
                 backgroundColor: festivo.kungumam,
+                actions: [
+                  IconButton(
+                    tooltip: controller.isFavorite(festival.id)
+                        ? 'Remove favorite'
+                        : 'Bookmark festival',
+                    icon: Icon(
+                      controller.isFavorite(festival.id)
+                          ? Icons.bookmark
+                          : Icons.bookmark_border,
+                    ),
+                    onPressed: () => controller.toggleFavorite(festival.id),
+                  ),
+                ],
                 flexibleSpace: FlexibleSpaceBar(
                   title: Text(
                     festival.name,

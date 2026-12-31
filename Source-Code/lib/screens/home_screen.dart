@@ -41,6 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final nextFestival = upcoming.first;
     final nextDate = nextFestival.nextOccurrence(now);
     final completedThisYear = FestivalCalendarService.completedInYear(now);
+    final favorites = widget.controller.favoriteFestivals;
 
     final featured = widget.controller.allFestivals
         .where((f) => _featuredCategory == 'All' || f.category == _featuredCategory)
@@ -177,6 +178,45 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 24),
             SectionHeader(
+              title: 'Favorite Festivals',
+              subtitle: 'Your bookmarked celebrations',
+              trailing: Text(
+                '${favorites.length} saved',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.primary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            if (favorites.isEmpty)
+              Card(
+                child: ListTile(
+                  leading: Icon(Icons.bookmark_border, color: festivo.kungumam),
+                  title: const Text('No favorite festivals yet'),
+                  subtitle: const Text('Tap the bookmark icon on any festival to save it here.'),
+                  trailing: TextButton(
+                    onPressed: () => widget.onSelectTab(AppTab.festivals),
+                    child: const Text('Browse'),
+                  ),
+                ),
+              )
+            else
+              for (final festival in favorites) ...[
+                FestivalCard(
+                  festival: festival,
+                  completedTasks: widget.controller.completedCountFor(festival),
+                  isFavorite: true,
+                  onToggleFavorite: () => widget.controller.toggleFavorite(festival.id),
+                  onTap: () => AppRoutes.openFestivalDetail(
+                    context,
+                    festival: festival,
+                    controller: widget.controller,
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+            const SizedBox(height: 18),
+            SectionHeader(
               title: 'Featured Celebrations',
               subtitle: 'Filter highlights by Tamil festival category',
               trailing: TextButton(
@@ -206,6 +246,8 @@ class _HomeScreenState extends State<HomeScreen> {
               FestivalCard(
                 festival: festival,
                 completedTasks: widget.controller.completedCountFor(festival),
+                isFavorite: widget.controller.isFavorite(festival.id),
+                onToggleFavorite: () => widget.controller.toggleFavorite(festival.id),
                 onTap: () => AppRoutes.openFestivalDetail(
                   context,
                   festival: festival,

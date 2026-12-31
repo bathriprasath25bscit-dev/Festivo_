@@ -10,11 +10,15 @@ class FestivalCard extends StatelessWidget {
     required this.festival,
     required this.completedTasks,
     required this.onTap,
+    this.isFavorite = false,
+    this.onToggleFavorite,
   });
 
   final Festival festival;
   final int completedTasks;
   final VoidCallback onTap;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +68,24 @@ class FestivalCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (onToggleFavorite != null)
+                    Positioned(
+                      right: 8,
+                      top: 6,
+                      child: Material(
+                        color: Colors.black.withValues(alpha: 0.45),
+                        shape: const CircleBorder(),
+                        child: IconButton(
+                          tooltip: isFavorite ? 'Remove favorite' : 'Bookmark festival',
+                          icon: Icon(
+                            isFavorite ? Icons.bookmark : Icons.bookmark_border,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          onPressed: onToggleFavorite,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),

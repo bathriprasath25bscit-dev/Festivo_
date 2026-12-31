@@ -301,4 +301,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('10 shown'), findsOneWidget);
   });
+
+  testWidgets('Bookmarking a festival adds it to Favorite Festivals section', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const FestivoApp());
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Festivals')));
+    await tester.pumpAndSettle();
+
+    // Bookmark the first festival (Thai Pongal)
+    await tester.tap(find.byTooltip('Bookmark festival').first);
+    await tester.pumpAndSettle();
+
+    // Return to Home and verify Favorite Festivals shows 1 saved
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Home')));
+    await tester.pumpAndSettle();
+
+    final mainScroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Favorite Festivals'),
+      200,
+      scrollable: mainScroll,
+    );
+    expect(find.text('Favorite Festivals'), findsOneWidget);
+    expect(find.text('1 saved'), findsOneWidget);
+  });
 }
