@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [11e707b] - 2026-12-31 13:54:00 IST
+
+- **Progression**: `e9f1007` --> `9e3916b` --> `11e707b`
+- **Old Commit Hash**: `e9f1007`
+- **New Commit Hash**: `11e707b`
+- **Timestamp (IST)**: `2026-12-31 13:54:00 IST`
+- **Commit Message**: `feat(activities): support create, edit, complete, and delete preparation activities`
+
+### Progression Summary
+Updated PlannerScreen with an Add Activity dialog (_ActivityDialog) and per-task Edit and Delete actions for custom preparation activities alongside completion checkboxes.
+Updated FestivalDetailScreen and HomeScreen to reflect custom activities via controller.tasksFor().
+Added widget tests in widget_test.dart verifying creating, editing, completing, and deleting custom activities (flutter analyze: 0 issues, 19/19 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit completes the activity management UI half of Prompt 12.
+
+---
+
 ## [e9f1007] - 2026-12-31 13:49:00 IST
 
 - **Progression**: `05dd45f` --> `67f7e87` --> `e9f1007`
