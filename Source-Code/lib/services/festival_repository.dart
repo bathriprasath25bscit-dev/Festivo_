@@ -1,6 +1,6 @@
 import '../models/festival.dart';
 
-/// Provides curated Tamil festival information, traditions, and planning guides.
+/// Structured database of major Tamil festivals, traditions, dates, and planning guides.
 abstract final class FestivalRepository {
   static const List<String> categories = [
     'All',
@@ -8,6 +8,7 @@ abstract final class FestivalRepository {
     'New Year',
     'Lights',
     'Devotional',
+    'Cultural',
   ];
 
   /// Returns festivals sorted by soonest upcoming occurrence from [reference].
@@ -15,6 +16,19 @@ abstract final class FestivalRepository {
     final sorted = List<Festival>.from(festivals);
     sorted.sort((a, b) => a.daysUntil(reference).compareTo(b.daysUntil(reference)));
     return sorted;
+  }
+
+  /// Finds a festival by its unique [id], or returns null if not found.
+  static Festival? byId(String id) {
+    for (final festival in festivals) {
+      if (festival.id == id) return festival;
+    }
+    return null;
+  }
+
+  /// Returns all festivals matching [category].
+  static List<Festival> byCategory(FestivalCategory category) {
+    return festivals.where((f) => f.categoryType == category).toList();
   }
 
   static const List<Festival> festivals = [
@@ -27,6 +41,7 @@ abstract final class FestivalRepository {
       category: 'Harvest',
       month: 1,
       day: 14,
+      durationDays: 4,
       shortDescription:
           'Four-day Tamil harvest festival thanking the Sun, nature, and cattle for abundance.',
       significance:
@@ -51,6 +66,66 @@ abstract final class FestivalRepository {
       ],
     ),
     Festival(
+      id: 'thaipusam',
+      name: 'Thaipusam',
+      tamilName: 'தைப்பூசம்',
+      dateLabel: 'Jan / Feb',
+      tamilMonth: 'Thai (தை)',
+      category: 'Devotional',
+      month: 2,
+      day: 1,
+      durationDays: 1,
+      shortDescription:
+          'Devotional festival dedicated to Lord Murugan celebrating faith, discipline, and grace.',
+      significance:
+          'Observed on the full moon of Thai when the Poosam star aligns, devotees wear yellow or saffron attire, carry kavadi or paal kudam, and sing Murugan hymns.',
+      traditions: [
+        'Carrying Paal Kudam (milk pots) or decorated Kavadi in procession',
+        'Observing fasts and chanting Skanda Sashti Kavacham',
+        'Offering Panchamirtham and vibhuti at Murugan temples',
+      ],
+      guideSteps: [
+        'Observe a simple sattvic meal or fast prior to the festival.',
+        'Prepare fresh flowers and milk offerings early in the morning.',
+        'Visit a nearby Murugan temple for abhishekam and prayers.',
+      ],
+      checklist: [
+        ChecklistTask(id: 'thaipusam_1', title: 'Prepare yellow or saffron traditional attire'),
+        ChecklistTask(id: 'thaipusam_2', title: 'Arrange flowers, fruits, and panchamirtham'),
+        ChecklistTask(id: 'thaipusam_3', title: 'Plan early morning temple visit'),
+      ],
+    ),
+    Festival(
+      id: 'panguni_uthiram',
+      name: 'Panguni Uthiram',
+      tamilName: 'பங்குனி உத்திரம்',
+      dateLabel: 'Mar / Apr',
+      tamilMonth: 'Panguni (பங்குனி)',
+      category: 'Devotional',
+      month: 3,
+      day: 25,
+      durationDays: 1,
+      shortDescription:
+          'Auspicious full-moon festival celebrating divine marriages and temple processions.',
+      significance:
+          'Celebrated when the Uthiram star coincides with the full moon in Panguni, this day commemorates the celestial weddings of Murugan-Deivanai and Shiva-Parvati.',
+      traditions: [
+        'Attending Thirukalyanam (sacred wedding) rituals at temples',
+        'Offering floral garlands and sweet pongal prasadam',
+        'Participating in evening temple chariot processions',
+      ],
+      guideSteps: [
+        'Clean the home shrine and light two brass lamps at dawn.',
+        'Prepare sweet offerings and fresh jasmine garlands.',
+        'Visit a local Murugan or Shiva temple for Thirukalyanam darshan.',
+      ],
+      checklist: [
+        ChecklistTask(id: 'panguni_1', title: 'Order fresh jasmine and rose garlands'),
+        ChecklistTask(id: 'panguni_2', title: 'Prepare sweet pongal or payasam offering'),
+        ChecklistTask(id: 'panguni_3', title: 'Check local temple Thirukalyanam timings'),
+      ],
+    ),
+    Festival(
       id: 'puthandu',
       name: 'Tamil Puthandu',
       tamilName: 'தமிழ் புத்தாண்டு',
@@ -59,6 +134,7 @@ abstract final class FestivalRepository {
       category: 'New Year',
       month: 4,
       day: 14,
+      durationDays: 1,
       shortDescription:
           'Traditional Tamil New Year welcoming renewal, harmony, and auspicious beginnings.',
       significance:
@@ -82,6 +158,132 @@ abstract final class FestivalRepository {
       ],
     ),
     Festival(
+      id: 'chithirai_thiruvizha',
+      name: 'Chithirai Thiruvizha',
+      tamilName: 'சித்திரை திருவிழா',
+      dateLabel: 'Apr / May',
+      tamilMonth: 'Chithirai (சித்திரை)',
+      category: 'Cultural',
+      month: 4,
+      day: 24,
+      durationDays: 12,
+      region: 'Madurai & Tamil Nadu',
+      shortDescription:
+          'Grand cultural festival in Madurai celebrating Meenakshi Thirukalyanam and Kallazhagar.',
+      significance:
+          'One of Tamil Nadu’s largest heritage festivals, Chithirai Thiruvizha unites Shaivite and Vaishnavite traditions through music, folk arts, and majestic temple processions.',
+      traditions: [
+        'Celebrating Meenakshi-Sundareshwarar wedding ceremonies',
+        'Pulling decorated temple cars (Therottam) through heritage streets',
+        'Welcoming Lord Kallazhagar entering the Vaigai river',
+        'Serving buttermilk and panagam to pilgrims under the summer sun',
+      ],
+      guideSteps: [
+        'Read the story of Meenakshi Thirukalyanam with family.',
+        'Prepare cool panagam (jaggery-cardamom drink) to share.',
+        'Join cultural music or temple festival broadcasts.',
+      ],
+      checklist: [
+        ChecklistTask(id: 'chithirai_1', title: 'Stock jaggery, dry ginger, and cardamom for panagam'),
+        ChecklistTask(id: 'chithirai_2', title: 'Plan family cultural storytelling evening'),
+        ChecklistTask(id: 'chithirai_3', title: 'Prepare light cotton festive attire'),
+      ],
+    ),
+    Festival(
+      id: 'aadi_perukku',
+      name: 'Aadi Perukku',
+      tamilName: 'ஆடிப் பெருக்கு',
+      dateLabel: 'Aug 2 – Aug 3',
+      tamilMonth: 'Aadi (ஆடி)',
+      category: 'Harvest',
+      month: 8,
+      day: 3,
+      durationDays: 1,
+      region: 'Cauvery Delta & Tamil Nadu',
+      shortDescription:
+          'Monsoon river-worship festival honoring water abundance, fertility, and sowing.',
+      significance:
+          'Observed on the 18th day of Aadi when monsoon waters swell the Cauvery and other rivers, communities gather along riverbanks to thank nature for sustaining crops.',
+      traditions: [
+        'Offering turmeric, flowers, and lamps on banana leaves by riverbanks',
+        'Preparing Chitrannam (lemon, tamarind, coconut, and curd rice varieties)',
+        'Tying auspicious yellow turmeric threads (Manjal Kayiru)',
+        'Sowing symbolic seeds (Mulaippari) for a bountiful season',
+      ],
+      guideSteps: [
+        'Cook colorful variety rice dishes for a family riverbank or home picnic.',
+        'Arrange betel leaves, turmeric, and floating flower lamps.',
+        'Express gratitude for water and nature’s cycles.',
+      ],
+      checklist: [
+        ChecklistTask(id: 'aadi_1', title: 'Prepare ingredients for lemon, tamarind, and coconut rice'),
+        ChecklistTask(id: 'aadi_2', title: 'Gather banana leaves, flowers, and turmeric'),
+        ChecklistTask(id: 'aadi_3', title: 'Pack picnic basket for family gathering'),
+      ],
+    ),
+    Festival(
+      id: 'vinayagar_chaturthi',
+      name: 'Vinayagar Chaturthi',
+      tamilName: 'விநாயகர் சதுர்த்தி',
+      dateLabel: 'Aug / Sep',
+      tamilMonth: 'Aavani (ஆவணி)',
+      category: 'Devotional',
+      month: 9,
+      day: 7,
+      durationDays: 1,
+      shortDescription:
+          'Joyful celebration honoring Lord Pillaiyar (Ganesha) with eco-friendly clay idols and kozhukattai.',
+      significance:
+          'Devotees welcome eco-friendly clay Pillaiyar idols into their homes, seeking wisdom and obstacle-free beginnings before immersing the clay in water.',
+      traditions: [
+        'Crafting or buying unpainted eco-friendly clay Pillaiyar idols',
+        'Steaming sweet and savory Modakam / Kozhukattai',
+        'Offering Arugampul (bermuda grass) and erukku flower garlands',
+      ],
+      guideSteps: [
+        'Choose a natural, unpainted clay idol for eco-friendly worship.',
+        'Decorate the altar with a small festive umbrella and grass garlands.',
+        'Steam coconut-jaggery kozhukattai for morning neivedhyam.',
+      ],
+      checklist: [
+        ChecklistTask(id: 'vinayagar_1', title: 'Source an eco-friendly clay Pillaiyar idol'),
+        ChecklistTask(id: 'vinayagar_2', title: 'Buy rice flour, grated coconut, and jaggery'),
+        ChecklistTask(id: 'vinayagar_3', title: 'Gather Arugampul grass and flowers'),
+      ],
+    ),
+    Festival(
+      id: 'navaratri',
+      name: 'Navaratri & Golu',
+      tamilName: 'நவராத்திரி கொலு',
+      dateLabel: 'Sep / Oct',
+      tamilMonth: 'Purattasi (புரட்டாசி)',
+      category: 'Cultural',
+      month: 10,
+      day: 11,
+      durationDays: 9,
+      shortDescription:
+          'Nine nights of music, storytelling, and stepped Golu doll displays honoring Sakti.',
+      significance:
+          'Tamil households set up odd-numbered Golu steps displaying handcrafted dolls representing deities, daily life, and epics, inviting neighbors for sundal and songs.',
+      traditions: [
+        'Setting up 5, 7, or 9 stepped Golu displays with clay dolls',
+        'Cooking a different protein-rich sundal each evening',
+        'Inviting guests to sing classical kritis and exchange thamboolam',
+        'Celebrating Saraswati Puja and Vijayadashami on the final days',
+      ],
+      guideSteps: [
+        'Assemble sturdy Golu steps and drape them with clean cloth.',
+        'Arrange dolls from nature and daily life at the base to deities at the top.',
+        'Prepare daily sundal and welcome friends for evening music.',
+        'Place books and instruments for Saraswati Puja on the ninth day.',
+      ],
+      checklist: [
+        ChecklistTask(id: 'navaratri_1', title: 'Set up odd-numbered Golu steps and cloth'),
+        ChecklistTask(id: 'navaratri_2', title: 'Stock chickpeas, peanuts, and green gram for sundal'),
+        ChecklistTask(id: 'navaratri_3', title: 'Prepare thamboolam bags for guests'),
+      ],
+    ),
+    Festival(
       id: 'deepavali',
       name: 'Deepavali',
       tamilName: 'தீபாவளி',
@@ -90,6 +292,7 @@ abstract final class FestivalRepository {
       category: 'Lights',
       month: 10,
       day: 29,
+      durationDays: 1,
       shortDescription:
           'Festival of lights celebrating the triumph of wisdom and light over darkness.',
       significance:
@@ -121,6 +324,7 @@ abstract final class FestivalRepository {
       category: 'Lights',
       month: 12,
       day: 4,
+      durationDays: 1,
       shortDescription:
           'Ancient Tamil festival of lamps honoring Murugan and Shiva with glowing agal lights.',
       significance:
@@ -140,66 +344,6 @@ abstract final class FestivalRepository {
         ChecklistTask(id: 'karthigai_1', title: 'Buy clay agal lamps and cotton wicks'),
         ChecklistTask(id: 'karthigai_2', title: 'Make puffed rice jaggery balls (Pori Urundai)'),
         ChecklistTask(id: 'karthigai_3', title: 'Arrange lamps safely along steps and windows'),
-      ],
-    ),
-    Festival(
-      id: 'thaipusam',
-      name: 'Thaipusam',
-      tamilName: 'தைப்பூசம்',
-      dateLabel: 'Jan / Feb',
-      tamilMonth: 'Thai (தை)',
-      category: 'Devotional',
-      month: 2,
-      day: 1,
-      shortDescription:
-          'Devotional festival dedicated to Lord Murugan celebrating faith, discipline, and grace.',
-      significance:
-          'Observed on the full moon of Thai when the Poosam star aligns, devotees wear yellow or saffron attire, carry kavadi or paal kudam, and sing Murugan hymns.',
-      traditions: [
-        'Carrying Paal Kudam (milk pots) or decorated Kavadi in procession',
-        'Observing fasts and chanting Skanda Sashti Kavacham',
-        'Offering Panchamirtham and vibhuti at Murugan temples',
-      ],
-      guideSteps: [
-        'Observe a simple sattvic meal or fast prior to the festival.',
-        'Prepare fresh flowers and milk offerings early in the morning.',
-        'Visit a nearby Murugan temple for abhishekam and prayers.',
-      ],
-      checklist: [
-        ChecklistTask(id: 'thaipusam_1', title: 'Prepare yellow or saffron traditional attire'),
-        ChecklistTask(id: 'thaipusam_2', title: 'Arrange flowers, fruits, and panchamirtham'),
-        ChecklistTask(id: 'thaipusam_3', title: 'Plan early morning temple visit'),
-      ],
-    ),
-    Festival(
-      id: 'navaratri',
-      name: 'Navaratri & Golu',
-      tamilName: 'நவராத்திரி கொலு',
-      dateLabel: 'Sep / Oct',
-      tamilMonth: 'Purattasi (புரட்டாசி)',
-      category: 'Devotional',
-      month: 10,
-      day: 11,
-      shortDescription:
-          'Nine nights of music, storytelling, and stepped Golu doll displays honoring Sakti.',
-      significance:
-          'Tamil households set up odd-numbered Golu steps displaying handcrafted dolls representing deities, daily life, and epics, inviting neighbors for sundal and songs.',
-      traditions: [
-        'Setting up 5, 7, or 9 stepped Golu displays with clay dolls',
-        'Cooking a different protein-rich sundal each evening',
-        'Inviting guests to sing classical kritis and exchange thamboolam',
-        'Celebrating Saraswati Puja and Vijayadashami on the final days',
-      ],
-      guideSteps: [
-        'Assemble sturdy Golu steps and drape them with clean cloth.',
-        'Arrange dolls from nature and daily life at the base to deities at the top.',
-        'Prepare daily sundal and welcome friends for evening music.',
-        'Place books and instruments for Saraswati Puja on the ninth day.',
-      ],
-      checklist: [
-        ChecklistTask(id: 'navaratri_1', title: 'Set up odd-numbered Golu steps and cloth'),
-        ChecklistTask(id: 'navaratri_2', title: 'Stock chickpeas, peanuts, and green gram for sundal'),
-        ChecklistTask(id: 'navaratri_3', title: 'Prepare thamboolam bags for guests'),
       ],
     ),
   ];

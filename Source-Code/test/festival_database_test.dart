@@ -1,0 +1,43 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:festivo/models/festival.dart';
+import 'package:festivo/services/festival_repository.dart';
+
+void main() {
+  test('Festival database contains 10 complete Tamil festivals', () {
+    const festivals = FestivalRepository.festivals;
+    expect(festivals.length, 10);
+
+    final ids = <String>{};
+    for (final festival in festivals) {
+      expect(ids.add(festival.id), isTrue, reason: 'Duplicate ID: ${festival.id}');
+      expect(festival.name.trim(), isNotEmpty);
+      expect(festival.tamilName.trim(), isNotEmpty);
+      expect(festival.dateLabel.trim(), isNotEmpty);
+      expect(festival.tamilMonth.trim(), isNotEmpty);
+      expect(festival.shortDescription.trim(), isNotEmpty);
+      expect(festival.significance.trim(), isNotEmpty);
+      expect(festival.traditions, isNotEmpty);
+      expect(festival.guideSteps, isNotEmpty);
+      expect(festival.checklist, isNotEmpty);
+    }
+  });
+
+  test('Festival serialization and repository queries work', () {
+    final pongal = FestivalRepository.byId('pongal');
+    expect(pongal, isNotNull);
+    expect(pongal!.categoryType, FestivalCategory.harvest);
+
+    final roundTrip = Festival.fromMap(pongal.toMap());
+    expect(roundTrip.id, pongal.id);
+    expect(roundTrip.name, pongal.name);
+    expect(roundTrip.durationDays, pongal.durationDays);
+    expect(roundTrip.checklist.length, pongal.checklist.length);
+
+    final lights = FestivalRepository.byCategory(FestivalCategory.lights);
+    expect(lights.map((f) => f.id), containsAll(['deepavali', 'karthigai']));
+
+    final upcoming = FestivalRepository.upcomingFrom(DateTime(2026, 4, 1));
+    expect(upcoming.first.id, 'puthandu');
+  });
+}
