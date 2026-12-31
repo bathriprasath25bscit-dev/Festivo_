@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e9f1007] - 2026-12-31 13:49:00 IST
+
+- **Progression**: `05dd45f` --> `67f7e87` --> `e9f1007`
+- **Old Commit Hash**: `05dd45f`
+- **New Commit Hash**: `e9f1007`
+- **Timestamp (IST)**: `2026-12-31 13:49:00 IST`
+- **Commit Message**: `feat(storage): add local persistence and CRUD for custom festival activities`
+
+### Progression Summary
+Extended ChecklistTask with isCustom and copyWith(), and added customTasksStorageKey in AppConstants.
+Updated ChecklistStorageService to JSON-persist custom preparation activities per festival in SharedPreferences.
+Added tasksFor(), addActivity(), editActivity(), and deleteActivity() to FestivoController with unit tests in festival_database_test.dart (flutter analyze: 0 issues, 18/18 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit fulfills the storage half of Prompt 12 separately from activity management UI.
+
+---
+
 ## [05dd45f] - 2026-12-31 13:44:00 IST
 
 - **Progression**: `50f01cf` --> `3fa203f` --> `05dd45f`
