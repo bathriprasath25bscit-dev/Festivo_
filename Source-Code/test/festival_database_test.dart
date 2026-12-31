@@ -4,7 +4,7 @@ import 'package:festivo/models/festival.dart';
 import 'package:festivo/services/festival_repository.dart';
 
 void main() {
-  test('Festival database contains 10 complete Tamil festivals', () {
+  test('Festival database contains 10 complete Tamil festivals with history, foods, and rituals', () {
     const festivals = FestivalRepository.festivals;
     expect(festivals.length, 10);
 
@@ -16,7 +16,10 @@ void main() {
       expect(festival.dateLabel.trim(), isNotEmpty);
       expect(festival.tamilMonth.trim(), isNotEmpty);
       expect(festival.shortDescription.trim(), isNotEmpty);
+      expect(festival.history.trim(), isNotEmpty);
       expect(festival.significance.trim(), isNotEmpty);
+      expect(festival.traditionalFoods, isNotEmpty);
+      expect(festival.rituals, isNotEmpty);
       expect(festival.traditions, isNotEmpty);
       expect(festival.guideSteps, isNotEmpty);
       expect(festival.checklist, isNotEmpty);
@@ -31,6 +34,9 @@ void main() {
     final roundTrip = Festival.fromMap(pongal.toMap());
     expect(roundTrip.id, pongal.id);
     expect(roundTrip.name, pongal.name);
+    expect(roundTrip.history, pongal.history);
+    expect(roundTrip.traditionalFoods, pongal.traditionalFoods);
+    expect(roundTrip.rituals, pongal.rituals);
     expect(roundTrip.durationDays, pongal.durationDays);
     expect(roundTrip.checklist.length, pongal.checklist.length);
 

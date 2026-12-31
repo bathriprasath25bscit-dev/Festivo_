@@ -19,7 +19,7 @@ enum FestivalCategory {
   }
 }
 
-/// Represents a Tamil festival with its cultural context, dates, traditions, and planning guide.
+/// Represents a Tamil festival with its history, significance, foods, rituals, and guide.
 class Festival {
   const Festival({
     required this.id,
@@ -33,7 +33,10 @@ class Festival {
     this.durationDays = 1,
     this.region = 'Tamil Nadu & Global Diaspora',
     required this.shortDescription,
+    this.history = '',
     required this.significance,
+    this.traditionalFoods = const [],
+    this.rituals = const [],
     required this.traditions,
     required this.guideSteps,
     required this.checklist,
@@ -50,7 +53,10 @@ class Festival {
   final int durationDays;
   final String region;
   final String shortDescription;
+  final String history;
   final String significance;
+  final List<String> traditionalFoods;
+  final List<String> rituals;
   final List<String> traditions;
   final List<String> guideSteps;
   final List<ChecklistTask> checklist;
@@ -93,7 +99,10 @@ class Festival {
         'durationDays': durationDays,
         'region': region,
         'shortDescription': shortDescription,
+        'history': history,
         'significance': significance,
+        'traditionalFoods': traditionalFoods,
+        'rituals': rituals,
         'traditions': traditions,
         'guideSteps': guideSteps,
         'checklist': checklist.map((t) => t.toMap()).toList(),
@@ -113,7 +122,10 @@ class Festival {
       durationDays: (map['durationDays'] as int?) ?? 1,
       region: (map['region'] as String?) ?? 'Tamil Nadu & Global Diaspora',
       shortDescription: map['shortDescription']! as String,
+      history: (map['history'] as String?) ?? '',
       significance: map['significance']! as String,
+      traditionalFoods: List<String>.from(map['traditionalFoods'] as List<dynamic>? ?? const []),
+      rituals: List<String>.from(map['rituals'] as List<dynamic>? ?? const []),
       traditions: List<String>.from(map['traditions']! as List<dynamic>),
       guideSteps: List<String>.from(map['guideSteps']! as List<dynamic>),
       checklist: rawChecklist

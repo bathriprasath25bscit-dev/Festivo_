@@ -1,6 +1,6 @@
 import '../models/festival.dart';
 
-/// Structured database of major Tamil festivals, traditions, dates, and planning guides.
+/// Structured database of major Tamil festivals, history, foods, rituals, and guides.
 abstract final class FestivalRepository {
   static const List<String> categories = [
     'All',
@@ -44,8 +44,22 @@ abstract final class FestivalRepository {
       durationDays: 4,
       shortDescription:
           'Four-day Tamil harvest festival thanking the Sun, nature, and cattle for abundance.',
+      history:
+          'Rooted in Sangam-era agrarian traditions, Thai Pongal evolved from ancient Thai Neeradal and harvest thanksgiving rites celebrated across the Tamil country over 2,000 years ago.',
       significance:
           'Thai Pongal marks the start of the auspicious Tamil month of Thai and celebrates the winter harvest. Families boil freshly harvested rice with milk and jaggery until it overflows, symbolizing prosperity and gratitude.',
+      traditionalFoods: [
+        'Sakkarai Pongal (sweet jaggery rice)',
+        'Ven Pongal (savory pepper-ghee rice)',
+        'Kootu with seven seasonal vegetables',
+        'Fresh sugarcane & banana',
+      ],
+      rituals: [
+        'Bhogi bonfires to clear old clutter and welcome renewal',
+        'Surya Pongal offering to the rising Sun at dawn',
+        'Mattu Pongal bathing and decorating farm cattle',
+        'Kaanum Pongal family visits and elders’ blessings',
+      ],
       traditions: [
         'Drawing intricate rice-flour kolam at the threshold at dawn',
         'Cooking sweet Pongal in a decorated clay pot outdoors',
@@ -77,8 +91,20 @@ abstract final class FestivalRepository {
       durationDays: 1,
       shortDescription:
           'Devotional festival dedicated to Lord Murugan celebrating faith, discipline, and grace.',
+      history:
+          'Commemorates the day Goddess Parvati bestowed the sacred Vel (lance) upon Lord Murugan to overcome darkness and restore cosmic balance.',
       significance:
           'Observed on the full moon of Thai when the Poosam star aligns, devotees wear yellow or saffron attire, carry kavadi or paal kudam, and sing Murugan hymns.',
+      traditionalFoods: [
+        'Palani Panchamirtham (five-nectar fruit preserve)',
+        'Millet & jaggery Payasam',
+        'Sattvic temple Annadhanam meals',
+      ],
+      rituals: [
+        'Carrying Paal Kudam (sacred milk pots) in procession',
+        'Kavadi Aattam devotional dance and vow fulfillment',
+        'Abhishekam with milk, sandalwood, and vibhuti',
+      ],
       traditions: [
         'Carrying Paal Kudam (milk pots) or decorated Kavadi in procession',
         'Observing fasts and chanting Skanda Sashti Kavacham',
@@ -107,8 +133,20 @@ abstract final class FestivalRepository {
       durationDays: 1,
       shortDescription:
           'Auspicious full-moon festival celebrating divine marriages and temple processions.',
+      history:
+          'Celebrated since classical temple eras in Palani, Madurai, and Mylapore, Panguni Uthiram marks sacred celestial unions on the final full moon of the Tamil year.',
       significance:
           'Celebrated when the Uthiram star coincides with the full moon in Panguni, this day commemorates the celestial weddings of Murugan-Deivanai and Shiva-Parvati.',
+      traditionalFoods: [
+        'Thengai Sadam (coconut rice)',
+        'Paal Payasam (milk-vermicelli pudding)',
+        'Ellu Urundai (sesame-jaggery ladoo)',
+      ],
+      rituals: [
+        'Attending temple Thirukalyanam (sacred wedding) ceremonies',
+        'Lighting ghee lamps for harmony in family life',
+        'Chanting Thevaram and Thiruppugazh hymns',
+      ],
       traditions: [
         'Attending Thirukalyanam (sacred wedding) rituals at temples',
         'Offering floral garlands and sweet pongal prasadam',
@@ -137,8 +175,20 @@ abstract final class FestivalRepository {
       durationDays: 1,
       shortDescription:
           'Traditional Tamil New Year welcoming renewal, harmony, and auspicious beginnings.',
+      history:
+          'Aligned with the Sun’s entry into Mesha (Aries) in the sidereal Tamil solar calendar, Puthandu has been observed for centuries as the start of the 60-year cyclic almanac.',
       significance:
           'Celebrated on the first day of Chithirai, Puthandu marks the solar New Year in the Tamil calendar. Families begin the day by viewing an auspicious tray (Kani) of fruits, flowers, mirror, and gold.',
+      traditionalFoods: [
+        'Maanga Pachadi (sweet-sour-bitter raw mango relish)',
+        'Veppam Poo Rasam (neem blossom rasam)',
+        'Paruppu Payasam & Medu Vadai',
+      ],
+      rituals: [
+        'Kani Kaanal — viewing the auspicious morning tray at sunrise',
+        'Panchangam reading for the new year’s almanac',
+        'Seeking blessings and Kai Vishesham from elders',
+      ],
       traditions: [
         'Arranging the morning Kani tray with mango, banana, betel leaves, and mirror',
         'Preparing Maanga Pachadi blending sweet, sour, bitter, and spicy flavors',
@@ -170,8 +220,20 @@ abstract final class FestivalRepository {
       region: 'Madurai & Tamil Nadu',
       shortDescription:
           'Grand cultural festival in Madurai celebrating Meenakshi Thirukalyanam and Kallazhagar.',
+      history:
+          'Unified during the Nayak period in the 17th century under Thirumalai Nayakkar, Chithirai Thiruvizha merged two ancient Madurai festivals into a 12-day civic and cultural celebration.',
       significance:
           'One of Tamil Nadu’s largest heritage festivals, Chithirai Thiruvizha unites Shaivite and Vaishnavite traditions through music, folk arts, and majestic temple processions.',
+      traditionalFoods: [
+        'Panagam (cool jaggery-cardamom drink)',
+        'Neer Mor (spiced buttermilk)',
+        'Madurai Jigarthanda & festive sweets',
+      ],
+      rituals: [
+        'Meenakshi Pattabhishekam & Thirukalyanam ceremonies',
+        'Therottam temple chariot procession',
+        'Kallazhagar’s ceremonial entry into the Vaigai river',
+      ],
       traditions: [
         'Celebrating Meenakshi-Sundareshwarar wedding ceremonies',
         'Pulling decorated temple cars (Therottam) through heritage streets',
@@ -202,8 +264,20 @@ abstract final class FestivalRepository {
       region: 'Cauvery Delta & Tamil Nadu',
       shortDescription:
           'Monsoon river-worship festival honoring water abundance, fertility, and sowing.',
+      history:
+          'Celebrated along the Cauvery riverbanks since Chola times, Aadi Perukku marks the arrival of southwest monsoon swells that nourish Tamil agriculture.',
       significance:
           'Observed on the 18th day of Aadi when monsoon waters swell the Cauvery and other rivers, communities gather along riverbanks to thank nature for sustaining crops.',
+      traditionalFoods: [
+        'Chitrannam (lemon, tamarind, coconut & curd rice)',
+        'Kappu Arisi (sweetened rice with coconut)',
+        'Appalam & spiced sundal',
+      ],
+      rituals: [
+        'Floating flower-lamp offerings on banana leaves',
+        'Tying auspicious yellow Manjal Kayiru threads',
+        'Symbolic seed sowing (Mulaippari) for harvest fertility',
+      ],
       traditions: [
         'Offering turmeric, flowers, and lamps on banana leaves by riverbanks',
         'Preparing Chitrannam (lemon, tamarind, coconut, and curd rice varieties)',
@@ -233,8 +307,20 @@ abstract final class FestivalRepository {
       durationDays: 1,
       shortDescription:
           'Joyful celebration honoring Lord Pillaiyar (Ganesha) with eco-friendly clay idols and kozhukattai.',
+      history:
+          'In Tamil homes, Pillaiyar worship begins with simple turmeric-cone icons (Manjal Pillaiyar) before welcoming handcrafted clay idols during Aavani.',
       significance:
           'Devotees welcome eco-friendly clay Pillaiyar idols into their homes, seeking wisdom and obstacle-free beginnings before immersing the clay in water.',
+      traditionalFoods: [
+        'Pooranam Kozhukattai (sweet coconut-jaggery dumplings)',
+        'Kara Kozhukattai (savory lentil-steamed dumplings)',
+        'Sundal & Ellu Kozhukattai',
+      ],
+      rituals: [
+        'Installing an eco-friendly clay Pillaiyar on a banana leaf',
+        'Offering 21 Arugampul grass blades and Erukku garlands',
+        'Eco-conscious clay visarjan after evening aarti',
+      ],
       traditions: [
         'Crafting or buying unpainted eco-friendly clay Pillaiyar idols',
         'Steaming sweet and savory Modakam / Kozhukattai',
@@ -263,8 +349,20 @@ abstract final class FestivalRepository {
       durationDays: 9,
       shortDescription:
           'Nine nights of music, storytelling, and stepped Golu doll displays honoring Sakti.',
+      history:
+          'The Tamil Bommai Golu tradition preserves artisan clay-doll craft from towns like Cuddalore and Madurai, turning homes into community stages for music and storytelling.',
       significance:
           'Tamil households set up odd-numbered Golu steps displaying handcrafted dolls representing deities, daily life, and epics, inviting neighbors for sundal and songs.',
+      traditionalFoods: [
+        'Nine varieties of Sundal (chickpea, peanut, green gram)',
+        'Sakkarai Pongal & Kalkandu Sadam',
+        'Vetrilai Paaku Thamboolam fruit bags',
+      ],
+      rituals: [
+        'Arranging odd-numbered Golu steps with Kalasam on top',
+        'Evening musical gatherings and Lalitha Sahasranamam',
+        'Saraswati Puja & Vidyarambham on Vijayadashami',
+      ],
       traditions: [
         'Setting up 5, 7, or 9 stepped Golu displays with clay dolls',
         'Cooking a different protein-rich sundal each evening',
@@ -295,8 +393,20 @@ abstract final class FestivalRepository {
       durationDays: 1,
       shortDescription:
           'Festival of lights celebrating the triumph of wisdom and light over darkness.',
+      history:
+          'In Tamil tradition, Deepavali commemorates the defeat of Narakasura and is uniquely observed at pre-dawn on Naraka Chaturdashi with herbal oil baths.',
       significance:
           'In Tamil Nadu, Deepavali begins before sunrise with an auspicious sesame-oil bath (Ganga Snanam), wearing new clothes, sharing homemade sweets, and lighting rows of oil lamps.',
+      traditionalFoods: [
+        'Adhirasam (fermented rice-jaggery pastry)',
+        'Kai Murukku & Ribbon Pakoda',
+        'Deepavali Lehiyam (herbal digestive confection)',
+      ],
+      rituals: [
+        'Ennai Theichu Kulithal (pre-dawn sesame oil bath)',
+        'Applying turmeric/kumkum to new clothes before wearing',
+        'Lighting clay agal vilakku lamps at dusk',
+      ],
       traditions: [
         'Pre-dawn herbal sesame oil bath (Ennai Theichu Kulithal)',
         'Sharing Deepavali Lehiyam for digestion after rich sweets',
@@ -327,8 +437,20 @@ abstract final class FestivalRepository {
       durationDays: 1,
       shortDescription:
           'Ancient Tamil festival of lamps honoring Murugan and Shiva with glowing agal lights.',
+      history:
+          'Mentioned in Sangam literature such as Ahananuru and Karthigai poems, Karthigai Deepam is one of the oldest recorded Tamil festivals of light.',
       significance:
           'Celebrated on the full moon day of Karthigai, homes and temples glow with hundreds of clay oil lamps, commemorating the pillar of light at Tiruvannamalai.',
+      traditionalFoods: [
+        'Pori Urundai (puffed rice & jaggery balls)',
+        'Aval Pori (flattened rice sweets)',
+        'Appam (sweet rice-banana fritters)',
+      ],
+      rituals: [
+        'Lighting clay agal vilakku rows from threshold to courtyard',
+        'Observing the evening Maha Deepam beacon',
+        'Offering Appam and Pori Urundai during twilight prayers',
+      ],
       traditions: [
         'Lighting rows of clay agal lamps around the home',
         'Preparing Pori Urundai (puffed rice and jaggery balls)',
