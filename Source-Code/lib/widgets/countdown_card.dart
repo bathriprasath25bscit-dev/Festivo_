@@ -3,17 +3,21 @@ import 'package:material_ui/material_ui.dart';
 import '../models/festival.dart';
 import '../theme/app_theme.dart';
 
-/// Spotlight countdown card for the next upcoming Tamil festival.
+/// Spotlight countdown card for the next upcoming or ongoing Tamil festival.
 class CountdownCard extends StatelessWidget {
   const CountdownCard({
     super.key,
     required this.festival,
     required this.daysRemaining,
+    required this.targetDateLabel,
+    this.status = FestivalStatus.upcoming,
     this.onTap,
   });
 
   final Festival festival;
   final int daysRemaining;
+  final String targetDateLabel;
+  final FestivalStatus status;
   final VoidCallback? onTap;
 
   @override
@@ -21,11 +25,14 @@ class CountdownCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final festivo = theme.extension<FestivoColors>() ?? FestivoColors.light;
-    final countdownLabel = daysRemaining == 0
-        ? 'Today'
-        : daysRemaining == 1
-            ? '1 day'
-            : '$daysRemaining days';
+
+    final statusLabel = switch (status) {
+      FestivalStatus.ongoing => 'Happening Now',
+      FestivalStatus.upcoming =>
+        daysRemaining == 1 ? 'Upcoming • 1 day left' : 'Upcoming • $daysRemaining days left',
+      FestivalStatus.completed =>
+        'Next Year • $daysRemaining ${daysRemaining == 1 ? 'day' : 'days'} away',
+    };
 
     return Card(
       child: InkWell(
@@ -53,7 +60,11 @@ class CountdownCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      daysRemaining == 1 ? 'DAY' : 'DAYS',
+                      daysRemaining == 0
+                          ? 'LIVE'
+                          : daysRemaining == 1
+                              ? 'DAY'
+                              : 'DAYS',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: festivo.kungumam,
                         fontWeight: FontWeight.w700,
@@ -68,7 +79,9 @@ class CountdownCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Next Celebration • $countdownLabel away',
+                      statusLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: festivo.peacockTeal,
                         fontWeight: FontWeight.w700,
@@ -78,7 +91,9 @@ class CountdownCard extends StatelessWidget {
                     Text(festival.name, style: theme.textTheme.titleLarge),
                     const SizedBox(height: 2),
                     Text(
-                      '${festival.tamilName} • ${festival.dateLabel}',
+                      '${festival.tamilName} • $targetDateLabel',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

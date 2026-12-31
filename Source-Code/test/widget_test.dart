@@ -218,4 +218,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('May 2028'), findsOneWidget);
   });
+
+  testWidgets('CountdownCard and HomeScreen handle upcoming and completed festivals',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const FestivoApp());
+    await tester.pumpAndSettle();
+
+    final now = DateTime.now();
+    expect(find.text('Festival Countdown'), findsOneWidget);
+
+    final mainScroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Completed in ${now.year}'),
+      200,
+      scrollable: mainScroll,
+    );
+    expect(find.text('Completed in ${now.year}'), findsOneWidget);
+  });
 }

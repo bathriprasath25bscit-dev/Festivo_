@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants/app_constants.dart';
 import '../providers/festivo_controller.dart';
 import '../routes/app_routes.dart';
+import '../services/festival_calendar_service.dart';
 import '../services/festival_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/countdown_card.dart';
@@ -12,7 +13,7 @@ import '../widgets/responsive_layout.dart';
 import '../widgets/section_header.dart';
 import '../widgets/upcoming_festival_tile.dart';
 
-/// Home dashboard featuring countdowns, upcoming festivals, featured celebrations, and quick actions.
+/// Home dashboard featuring countdowns, upcoming/completed festivals, featured celebrations, and quick actions.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -33,10 +34,13 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final festivo = theme.extension<FestivoColors>() ?? FestivoColors.light;
     final now = DateTime.now();
     final upcoming = FestivalRepository.upcomingFrom(now);
     final nextFestival = upcoming.first;
+    final nextDate = nextFestival.nextOccurrence(now);
+    final completedThisYear = FestivalCalendarService.completedInYear(now);
 
     final featured = widget.controller.allFestivals
         .where((f) => _featuredCategory == 'All' || f.category == _featuredCategory)
@@ -65,12 +69,14 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 20),
             const SectionHeader(
               title: 'Festival Countdown',
-              subtitle: 'Tap to view traditions and celebration guide',
+              subtitle: 'Calculated from configured yearly celebration dates',
             ),
             const SizedBox(height: 10),
             CountdownCard(
               festival: nextFestival,
               daysRemaining: nextFestival.daysUntil(now),
+              targetDateLabel: FestivalCalendarService.formatShortDate(nextDate),
+              status: nextFestival.statusOn(now),
               onTap: () => AppRoutes.openFestivalDetail(
                 context,
                 festival: nextFestival,
@@ -80,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 22),
             SectionHeader(
               title: 'Upcoming Festivals',
-              subtitle: 'Tap any upcoming celebration for details',
+              subtitle: 'Next occurrences sorted by days remaining',
               trailing: TextButton(
                 onPressed: () => widget.onSelectTab(AppTab.calendar),
                 child: const Text('Calendar'),
@@ -107,7 +113,42 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
             ),
-            const SizedBox(height: 22),
+            if (completedThisYear.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              SectionHeader(
+                title: 'Completed in ${now.year}',
+                subtitle: 'Celebrations already observed this year',
+                trailing: Text(
+                  '${completedThisYear.length} completed',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              for (final festival in completedThisYear.take(2)) ...[
+                Card(
+                  child: ListTile(
+                    leading: Icon(Icons.check_circle_outline, color: festivo.peacockTeal),
+                    title: Text(
+                      festival.name,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      'Observed ${FestivalCalendarService.formatShortDate(festival.occurrenceForYear(now.year))} • Next in ${festival.daysUntil(now)} days',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => AppRoutes.openFestivalDetail(
+                      context,
+                      festival: festival,
+                      controller: widget.controller,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
+            const SizedBox(height: 18),
             const SectionHeader(
               title: 'Quick Actions',
               subtitle: 'Jump directly to festivals, dates, or activity checklists',

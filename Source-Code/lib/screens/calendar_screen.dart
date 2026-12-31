@@ -316,8 +316,22 @@ class _MonthlyCalendarView extends StatelessWidget {
                   festival.name,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: Text('${festival.tamilName} • ${festival.dateLabel}'),
-                trailing: const Icon(Icons.chevron_right),
+                subtitle: Text(
+                  '${festival.tamilName} • ${FestivalCalendarService.formatShortDate(festival.occurrenceForYear(year))}',
+                ),
+                trailing: Text(
+                  switch (festival.statusOn(DateTime.now())) {
+                    FestivalStatus.ongoing => 'Ongoing',
+                    FestivalStatus.upcoming => 'Upcoming',
+                    FestivalStatus.completed => 'Completed',
+                  },
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: festival.isCompletedInYear(DateTime.now())
+                        ? colors.onSurfaceVariant
+                        : festivo.kungumam,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 onTap: () => onOpenFestival(festival),
               ),
             ),
