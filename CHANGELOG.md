@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4657ea6] - 2026-12-31 15:20:00 IST
+
+- **Progression**: `3ad46cf` --> `5a9d8bb` --> `4657ea6`
+- **Old Commit Hash**: `3ad46cf`
+- **New Commit Hash**: `4657ea6`
+- **Timestamp (IST)**: `2026-12-31 15:20:00 IST`
+- **Commit Message**: `feat(ui): add smooth animations, loading/empty/error states, and consistent spacing`
+
+### Progression Summary
+Added AppSpacing tokens (app_spacing.dart) and reusable LoadingStateView, EmptyStateView, and ErrorStateView widgets (state_feedback_view.dart).
+Added smooth AnimatedSwitcher transitions across navigation tabs, Calendar Monthly/Yearly views, and Home featured filtering, TweenAnimationBuilder progress animation in ChecklistProgressCard, fade/slide route transitions in AppRoutes, and errorMessage/retryInit() in FestivoController.
+Added ui_polish_test.dart verifying feedback views, error recovery, animated progress, and empty calendar months (flutter analyze: 0 issues, 42/42 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit fulfills Prompt 20 by adding smooth animations, loading/empty/error states, and consistent spacing.
+
+---
+
 ## [3ad46cf] - 2026-12-31 15:15:00 IST
 
 - **Progression**: `0954c8d` --> `47a7849` --> `3ad46cf`
