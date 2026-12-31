@@ -10,6 +10,13 @@ abstract final class FestivalRepository {
     'Devotional',
   ];
 
+  /// Returns festivals sorted by soonest upcoming occurrence from [reference].
+  static List<Festival> upcomingFrom(DateTime reference) {
+    final sorted = List<Festival>.from(festivals);
+    sorted.sort((a, b) => a.daysUntil(reference).compareTo(b.daysUntil(reference)));
+    return sorted;
+  }
+
   static const List<Festival> festivals = [
     Festival(
       id: 'pongal',
@@ -18,6 +25,8 @@ abstract final class FestivalRepository {
       dateLabel: 'Jan 14 – Jan 17',
       tamilMonth: 'Thai (தை)',
       category: 'Harvest',
+      month: 1,
+      day: 14,
       shortDescription:
           'Four-day Tamil harvest festival thanking the Sun, nature, and cattle for abundance.',
       significance:
@@ -48,6 +57,8 @@ abstract final class FestivalRepository {
       dateLabel: 'Apr 14',
       tamilMonth: 'Chithirai (சித்திரை)',
       category: 'New Year',
+      month: 4,
+      day: 14,
       shortDescription:
           'Traditional Tamil New Year welcoming renewal, harmony, and auspicious beginnings.',
       significance:
@@ -77,6 +88,8 @@ abstract final class FestivalRepository {
       dateLabel: 'Oct / Nov (Aippasi)',
       tamilMonth: 'Aippasi (ஐப்பசி)',
       category: 'Lights',
+      month: 10,
+      day: 29,
       shortDescription:
           'Festival of lights celebrating the triumph of wisdom and light over darkness.',
       significance:
@@ -106,6 +119,8 @@ abstract final class FestivalRepository {
       dateLabel: 'Nov / Dec',
       tamilMonth: 'Karthigai (கார்த்திகை)',
       category: 'Lights',
+      month: 12,
+      day: 4,
       shortDescription:
           'Ancient Tamil festival of lamps honoring Murugan and Shiva with glowing agal lights.',
       significance:
@@ -134,6 +149,8 @@ abstract final class FestivalRepository {
       dateLabel: 'Jan / Feb',
       tamilMonth: 'Thai (தை)',
       category: 'Devotional',
+      month: 2,
+      day: 1,
       shortDescription:
           'Devotional festival dedicated to Lord Murugan celebrating faith, discipline, and grace.',
       significance:
@@ -161,6 +178,8 @@ abstract final class FestivalRepository {
       dateLabel: 'Sep / Oct',
       tamilMonth: 'Purattasi (புரட்டாசி)',
       category: 'Devotional',
+      month: 10,
+      day: 11,
       shortDescription:
           'Nine nights of music, storytelling, and stepped Golu doll displays honoring Sakti.',
       significance:
