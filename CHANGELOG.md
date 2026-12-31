@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [50f01cf] - 2026-12-31 13:38:00 IST
+
+- **Progression**: `d49572a` --> `a084bfd` --> `50f01cf`
+- **Old Commit Hash**: `d49572a`
+- **New Commit Hash**: `50f01cf`
+- **Timestamp (IST)**: `2026-12-31 13:38:00 IST`
+- **Commit Message**: `feat(persistence): persist bookmarked favorite festivals locally with SharedPreferences`
+
+### Progression Summary
+Added favoritesStorageKey to AppConstants and created FavoritesStorageService to load and save bookmarked festival IDs in SharedPreferences.
+Updated FestivoController with favoriteIds, favoriteFestivals, isFavorite(), and toggleFavorite() backed by local storage.
+Added persistence unit tests in festival_database_test.dart verifying favorites restore across controller instances (flutter analyze: 0 issues, 16/16 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit fulfills the local persistence half of Prompt 11 separately from the favorites UI.
+
+---
+
 ## [d49572a] - 2026-12-31 13:33:00 IST
 
 - **Progression**: `5fedebf` --> `1637a80` --> `d49572a`
