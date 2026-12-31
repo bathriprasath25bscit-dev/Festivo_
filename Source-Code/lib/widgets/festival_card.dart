@@ -47,13 +47,18 @@ class FestivalCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 12),
                   Icon(Icons.calendar_today_outlined, size: 14, color: festivo.peacockTeal),
                   const SizedBox(width: 6),
-                  Text(
-                    festival.dateLabel,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
+                  Expanded(
+                    child: Text(
+                      festival.dateLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],
