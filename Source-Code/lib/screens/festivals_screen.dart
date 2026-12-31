@@ -7,17 +7,36 @@ import '../widgets/festival_card.dart';
 import '../widgets/responsive_layout.dart';
 import '../widgets/section_header.dart';
 
-/// Festivals directory screen with search and category filtering.
-class FestivalsScreen extends StatelessWidget {
+/// Festivals directory screen with search, clear button, and category filtering.
+class FestivalsScreen extends StatefulWidget {
   const FestivalsScreen({super.key, required this.controller});
 
   final FestivoController controller;
 
   @override
+  State<FestivalsScreen> createState() => _FestivalsScreenState();
+}
+
+class _FestivalsScreenState extends State<FestivalsScreen> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(text: widget.controller.searchQuery);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final festivals = controller.filteredFestivals;
+    final festivals = widget.controller.filteredFestivals;
 
     return SafeArea(
       child: ResponsiveContainer(
@@ -45,10 +64,21 @@ class FestivalsScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 14),
                         TextField(
-                          onChanged: controller.setSearchQuery,
+                          controller: _searchController,
+                          onChanged: widget.controller.setSearchQuery,
                           decoration: InputDecoration(
                             hintText: 'Search Tamil festivals or months...',
                             prefixIcon: const Icon(Icons.search),
+                            suffixIcon: widget.controller.searchQuery.isEmpty
+                                ? null
+                                : IconButton(
+                                    tooltip: 'Clear search',
+                                    icon: const Icon(Icons.close),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      widget.controller.setSearchQuery('');
+                                    },
+                                  ),
                             filled: true,
                             fillColor: colors.surfaceContainerLow,
                             border: OutlineInputBorder(
@@ -66,11 +96,11 @@ class FestivalsScreen extends StatelessWidget {
                             separatorBuilder: (_, _) => const SizedBox(width: 8),
                             itemBuilder: (context, index) {
                               final category = FestivalRepository.categories[index];
-                              final selected = controller.selectedCategory == category;
+                              final selected = widget.controller.selectedCategory == category;
                               return ChoiceChip(
                                 label: Text(category),
                                 selected: selected,
-                                onSelected: (_) => controller.setCategory(category),
+                                onSelected: (_) => widget.controller.setCategory(category),
                               );
                             },
                           ),
@@ -96,11 +126,11 @@ class FestivalsScreen extends StatelessWidget {
                         final festival = festivals[index];
                         return FestivalCard(
                           festival: festival,
-                          completedTasks: controller.completedCountFor(festival),
+                          completedTasks: widget.controller.completedCountFor(festival),
                           onTap: () => AppRoutes.openFestivalDetail(
                             context,
                             festival: festival,
-                            controller: controller,
+                            controller: widget.controller,
                           ),
                         );
                       },
@@ -114,18 +144,18 @@ class FestivalsScreen extends StatelessWidget {
                         crossAxisCount: columns,
                         crossAxisSpacing: 16,
                         mainAxisSpacing: 16,
-                        mainAxisExtent: 235,
+                        mainAxisExtent: 340,
                       ),
                       delegate: SliverChildBuilderDelegate(
                         (context, index) {
                           final festival = festivals[index];
                           return FestivalCard(
                             festival: festival,
-                            completedTasks: controller.completedCountFor(festival),
+                            completedTasks: widget.controller.completedCountFor(festival),
                             onTap: () => AppRoutes.openFestivalDetail(
                               context,
                               festival: festival,
-                              controller: controller,
+                              controller: widget.controller,
                             ),
                           );
                         },

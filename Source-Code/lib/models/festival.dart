@@ -57,6 +57,14 @@ class Festival {
 
   FestivalCategory get categoryType => FestivalCategory.fromLabel(category);
 
+  String get imageAsset => switch (categoryType) {
+        FestivalCategory.harvest => 'assets/images/harvest.png',
+        FestivalCategory.newYear => 'assets/images/new_year.png',
+        FestivalCategory.lights => 'assets/images/lights.png',
+        FestivalCategory.devotional => 'assets/images/devotional.png',
+        FestivalCategory.cultural => 'assets/images/cultural.png',
+      };
+
   /// Computes the next occurrence on or after [reference] (local date).
   DateTime nextOccurrence(DateTime reference) {
     final today = DateTime(reference.year, reference.month, reference.day);
