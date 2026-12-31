@@ -60,6 +60,11 @@ class FestivalDetailScreen extends StatelessWidget {
                 backgroundColor: festivo.kungumam,
                 actions: [
                   IconButton(
+                    tooltip: controller.strings.shareFestival,
+                    icon: const Icon(Icons.share_outlined),
+                    onPressed: () => controller.shareFestival(festival),
+                  ),
+                  IconButton(
                     tooltip: controller.isFavorite(festival.id)
                         ? 'Remove favorite'
                         : 'Bookmark festival',

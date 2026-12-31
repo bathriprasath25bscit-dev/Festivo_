@@ -12,6 +12,7 @@ class FestivalCard extends StatelessWidget {
     required this.onTap,
     this.isFavorite = false,
     this.onToggleFavorite,
+    this.onShare,
   });
 
   final Festival festival;
@@ -19,6 +20,7 @@ class FestivalCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool isFavorite;
   final VoidCallback? onToggleFavorite;
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -68,22 +70,45 @@ class FestivalCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (onToggleFavorite != null)
+                  if (onToggleFavorite != null || onShare != null)
                     Positioned(
                       right: 8,
                       top: 6,
-                      child: Material(
-                        color: Colors.black.withValues(alpha: 0.45),
-                        shape: const CircleBorder(),
-                        child: IconButton(
-                          tooltip: isFavorite ? 'Remove favorite' : 'Bookmark festival',
-                          icon: Icon(
-                            isFavorite ? Icons.bookmark : Icons.bookmark_border,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                          onPressed: onToggleFavorite,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (onShare != null)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: Material(
+                                color: Colors.black.withValues(alpha: 0.45),
+                                shape: const CircleBorder(),
+                                child: IconButton(
+                                  tooltip: 'Share ${festival.name}',
+                                  icon: const Icon(
+                                    Icons.share_outlined,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
+                                  onPressed: onShare,
+                                ),
+                              ),
+                            ),
+                          if (onToggleFavorite != null)
+                            Material(
+                              color: Colors.black.withValues(alpha: 0.45),
+                              shape: const CircleBorder(),
+                              child: IconButton(
+                                tooltip: isFavorite ? 'Remove favorite' : 'Bookmark festival',
+                                icon: Icon(
+                                  isFavorite ? Icons.bookmark : Icons.bookmark_border,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                                onPressed: onToggleFavorite,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                 ],

@@ -9,6 +9,7 @@ import '../services/checklist_storage_service.dart';
 import '../services/favorites_storage_service.dart';
 import '../services/festival_calendar_service.dart';
 import '../services/festival_repository.dart';
+import '../services/festival_share_service.dart';
 import '../services/notification_service.dart';
 import '../services/profile_storage_service.dart';
 import '../services/reminder_storage_service.dart';
@@ -21,17 +22,20 @@ class FestivoController extends ChangeNotifier {
     ReminderStorageService? reminderStorage,
     ProfileStorageService? profileStorage,
     NotificationService? notificationService,
+    FestivalShareService? shareService,
   })  : _storage = storage ?? ChecklistStorageService(),
         _favoritesStorage = favoritesStorage ?? FavoritesStorageService(),
         _reminderStorage = reminderStorage ?? ReminderStorageService(),
         _profileStorage = profileStorage ?? ProfileStorageService(),
-        _notifications = notificationService ?? NotificationService();
+        _notifications = notificationService ?? NotificationService(),
+        _shareService = shareService ?? FestivalShareService();
 
   final ChecklistStorageService _storage;
   final FavoritesStorageService _favoritesStorage;
   final ReminderStorageService _reminderStorage;
   final ProfileStorageService _profileStorage;
   final NotificationService _notifications;
+  final FestivalShareService _shareService;
 
   String _selectedCategory = 'All';
   int? _selectedMonth;
@@ -288,6 +292,13 @@ class FestivoController extends ChangeNotifier {
     _favoriteIds = updated;
     notifyListeners();
     await _favoritesStorage.saveFavoriteIds(updated);
+  }
+
+  Future<void> shareFestival(Festival festival) {
+    return _shareService.shareFestival(
+      festival,
+      language: _appSettings.language,
+    );
   }
 
   /// Returns built-in and user-created preparation tasks for [festival].

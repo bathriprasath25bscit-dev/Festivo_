@@ -122,6 +122,7 @@ class AppStrings {
   String get offlineReadySub => isTamil
       ? 'விழா தகவல்கள், விருப்பங்கள் & செயல்பாடுகள் இணையம் இன்றி செயல்படும்'
       : 'Festivals, favorites & activities work without internet';
+  String get shareFestival => isTamil ? 'விழாவைப் பகிர்' : 'Share festival';
 
   String categoryLabel(String category) {
     if (!isTamil) return category;

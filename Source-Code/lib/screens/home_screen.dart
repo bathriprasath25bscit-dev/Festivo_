@@ -208,6 +208,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   completedTasks: widget.controller.completedCountFor(festival),
                   isFavorite: true,
                   onToggleFavorite: () => widget.controller.toggleFavorite(festival.id),
+                  onShare: () => widget.controller.shareFestival(festival),
                   onTap: () => AppRoutes.openFestivalDetail(
                     context,
                     festival: festival,
@@ -249,6 +250,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 completedTasks: widget.controller.completedCountFor(festival),
                 isFavorite: widget.controller.isFavorite(festival.id),
                 onToggleFavorite: () => widget.controller.toggleFavorite(festival.id),
+                onShare: () => widget.controller.shareFestival(festival),
                 onTap: () => AppRoutes.openFestivalDetail(
                   context,
                   festival: festival,
