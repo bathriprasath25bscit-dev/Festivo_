@@ -10,12 +10,14 @@ class ChecklistProgressCard extends StatelessWidget {
     required this.totalTasks,
     required this.completedFestivals,
     required this.totalFestivals,
+    this.title = 'Overall Preparation Progress',
   });
 
   final int completedTasks;
   final int totalTasks;
   final int completedFestivals;
   final int totalFestivals;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +39,7 @@ class ChecklistProgressCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Overall Preparation Progress',
+                    title,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'core/constants/app_constants.dart';
 import 'providers/festivo_controller.dart';
 import 'routes/app_routes.dart';
 import 'screens/calendar_screen.dart';
@@ -44,6 +43,7 @@ class _FestivoAppState extends State<FestivoApp> {
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
+        final s = _controller.strings;
         final pages = <Widget>[
           HomeScreen(controller: _controller, onSelectTab: _selectTab),
           FestivalsScreen(controller: _controller),
@@ -53,7 +53,7 @@ class _FestivoAppState extends State<FestivoApp> {
         ];
 
         return MaterialApp(
-          title: AppConstants.appName,
+          title: s.appName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
@@ -72,31 +72,31 @@ class _FestivoAppState extends State<FestivoApp> {
                   bottomNavigationBar: NavigationBar(
                     selectedIndex: _selectedIndex,
                     onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-                    destinations: const [
+                    destinations: [
                       NavigationDestination(
-                        icon: Icon(Icons.home_outlined),
-                        selectedIcon: Icon(Icons.home),
-                        label: 'Home',
+                        icon: const Icon(Icons.home_outlined),
+                        selectedIcon: const Icon(Icons.home),
+                        label: s.navHome,
                       ),
                       NavigationDestination(
-                        icon: Icon(Icons.celebration_outlined),
-                        selectedIcon: Icon(Icons.celebration),
-                        label: 'Festivals',
+                        icon: const Icon(Icons.celebration_outlined),
+                        selectedIcon: const Icon(Icons.celebration),
+                        label: s.navFestivals,
                       ),
                       NavigationDestination(
-                        icon: Icon(Icons.calendar_month_outlined),
-                        selectedIcon: Icon(Icons.calendar_month),
-                        label: 'Calendar',
+                        icon: const Icon(Icons.calendar_month_outlined),
+                        selectedIcon: const Icon(Icons.calendar_month),
+                        label: s.navCalendar,
                       ),
                       NavigationDestination(
-                        icon: Icon(Icons.checklist_outlined),
-                        selectedIcon: Icon(Icons.checklist),
-                        label: 'Activities',
+                        icon: const Icon(Icons.checklist_outlined),
+                        selectedIcon: const Icon(Icons.checklist),
+                        label: s.navActivities,
                       ),
                       NavigationDestination(
-                        icon: Icon(Icons.person_outline),
-                        selectedIcon: Icon(Icons.person),
-                        label: 'Profile',
+                        icon: const Icon(Icons.person_outline),
+                        selectedIcon: const Icon(Icons.person),
+                        label: s.navProfile,
                       ),
                     ],
                   ),
@@ -110,31 +110,31 @@ class _FestivoAppState extends State<FestivoApp> {
                       selectedIndex: _selectedIndex,
                       onDestinationSelected: (index) => setState(() => _selectedIndex = index),
                       labelType: NavigationRailLabelType.all,
-                      destinations: const [
+                      destinations: [
                         NavigationRailDestination(
-                          icon: Icon(Icons.home_outlined),
-                          selectedIcon: Icon(Icons.home),
-                          label: Text('Home'),
+                          icon: const Icon(Icons.home_outlined),
+                          selectedIcon: const Icon(Icons.home),
+                          label: Text(s.navHome),
                         ),
                         NavigationRailDestination(
-                          icon: Icon(Icons.celebration_outlined),
-                          selectedIcon: Icon(Icons.celebration),
-                          label: Text('Festivals'),
+                          icon: const Icon(Icons.celebration_outlined),
+                          selectedIcon: const Icon(Icons.celebration),
+                          label: Text(s.navFestivals),
                         ),
                         NavigationRailDestination(
-                          icon: Icon(Icons.calendar_month_outlined),
-                          selectedIcon: Icon(Icons.calendar_month),
-                          label: Text('Calendar'),
+                          icon: const Icon(Icons.calendar_month_outlined),
+                          selectedIcon: const Icon(Icons.calendar_month),
+                          label: Text(s.navCalendar),
                         ),
                         NavigationRailDestination(
-                          icon: Icon(Icons.checklist_outlined),
-                          selectedIcon: Icon(Icons.checklist),
-                          label: Text('Activities'),
+                          icon: const Icon(Icons.checklist_outlined),
+                          selectedIcon: const Icon(Icons.checklist),
+                          label: Text(s.navActivities),
                         ),
                         NavigationRailDestination(
-                          icon: Icon(Icons.person_outline),
-                          selectedIcon: Icon(Icons.person),
-                          label: Text('Profile'),
+                          icon: const Icon(Icons.person_outline),
+                          selectedIcon: const Icon(Icons.person),
+                          label: Text(s.navProfile),
                         ),
                       ],
                     ),

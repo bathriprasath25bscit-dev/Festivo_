@@ -40,6 +40,7 @@ class PlannerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final s = controller.strings;
     final festivals = controller.allFestivals;
 
     return SafeArea(
@@ -53,12 +54,13 @@ class PlannerScreen extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SectionHeader(
-                    title: 'Activity Planner',
-                    subtitle: 'Create, edit, complete, and manage festival preparation tasks.',
+                  SectionHeader(
+                    title: s.activityPlanner,
+                    subtitle: s.activityPlannerSub,
                   ),
                   const SizedBox(height: 12),
                   ChecklistProgressCard(
+                    title: s.overallProgress,
                     completedTasks: controller.totalCompletedCount,
                     totalTasks: controller.totalTaskCount,
                     completedFestivals: controller.completedFestivalsCount,

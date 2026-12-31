@@ -50,6 +50,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final festivo = theme.extension<FestivoColors>() ?? FestivoColors.light;
+    final s = widget.controller.strings;
     final yearOptions = List<int>.from(FestivalCalendarService.availableYears);
     if (!yearOptions.contains(_selectedYear)) {
       yearOptions.add(_selectedYear);
@@ -61,9 +62,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
         child: ListView(
           padding: const EdgeInsets.symmetric(vertical: 16),
           children: [
-            const SectionHeader(
-              title: 'Celebration Dates',
-              subtitle: 'Monthly and yearly Tamil festival calendar',
+            SectionHeader(
+              title: s.celebrationDates,
+              subtitle: s.celebrationDatesSub,
             ),
             const SizedBox(height: 14),
             Wrap(
@@ -73,16 +74,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 SegmentedButton<CalendarViewMode>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: CalendarViewMode.monthly,
-                      icon: Icon(Icons.calendar_view_month, size: 18),
-                      label: Text('Monthly'),
+                      icon: const Icon(Icons.calendar_view_month, size: 18),
+                      label: Text(s.monthly),
                     ),
                     ButtonSegment(
                       value: CalendarViewMode.yearly,
-                      icon: Icon(Icons.grid_view, size: 18),
-                      label: Text('Yearly'),
+                      icon: const Icon(Icons.grid_view, size: 18),
+                      label: Text(s.yearly),
                     ),
                   ],
                   selected: {_viewMode},

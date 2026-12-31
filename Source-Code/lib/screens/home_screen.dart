@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/constants/app_constants.dart';
 import '../providers/festivo_controller.dart';
 import '../routes/app_routes.dart';
 import '../services/festival_calendar_service.dart';
@@ -36,6 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final festivo = theme.extension<FestivoColors>() ?? FestivoColors.light;
+    final s = widget.controller.strings;
     final now = DateTime.now();
     final upcoming = FestivalRepository.upcomingFrom(now);
     final nextFestival = upcoming.first;
@@ -63,14 +63,14 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.symmetric(vertical: 16),
           children: [
             FestiveHeroBanner(
-              title: AppConstants.appName,
-              subtitle: AppConstants.tagline,
+              title: s.appName,
+              subtitle: s.appTagline,
               festivalCount: widget.controller.allFestivals.length,
             ),
             const SizedBox(height: 20),
-            const SectionHeader(
-              title: 'Festival Countdown',
-              subtitle: 'Calculated from configured yearly celebration dates',
+            SectionHeader(
+              title: s.festivalCountdown,
+              subtitle: s.festivalCountdownSub,
             ),
             const SizedBox(height: 10),
             CountdownCard(
@@ -86,11 +86,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 22),
             SectionHeader(
-              title: 'Upcoming Festivals',
-              subtitle: 'Next occurrences sorted by days remaining',
+              title: s.upcomingFestivals,
+              subtitle: s.upcomingFestivalsSub,
               trailing: TextButton(
                 onPressed: () => widget.onSelectTab(AppTab.calendar),
-                child: const Text('Calendar'),
+                child: Text(s.navCalendar),
               ),
             ),
             const SizedBox(height: 10),
@@ -118,8 +118,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 completedThisYear.isNotEmpty) ...[
               const SizedBox(height: 22),
               SectionHeader(
-                title: 'Completed in ${now.year}',
-                subtitle: 'Celebrations already observed this year',
+                title: s.completedInYear(now.year),
+                subtitle: s.completedInYearSub,
                 trailing: Text(
                   '${completedThisYear.length} completed',
                   style: theme.textTheme.labelMedium?.copyWith(
@@ -151,9 +151,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ],
             const SizedBox(height: 18),
-            const SectionHeader(
-              title: 'Quick Actions',
-              subtitle: 'Jump directly to festivals, dates, or activity checklists',
+            SectionHeader(
+              title: s.quickActions,
+              subtitle: s.quickActionsSub,
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -162,25 +162,25 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 ActionChip(
                   avatar: Icon(Icons.celebration_outlined, size: 18, color: festivo.kungumam),
-                  label: const Text('Browse Festivals'),
+                  label: Text(s.browseFestivals),
                   onPressed: () => widget.onSelectTab(AppTab.festivals),
                 ),
                 ActionChip(
                   avatar: Icon(Icons.calendar_month_outlined, size: 18, color: festivo.peacockTeal),
-                  label: const Text('View Calendar'),
+                  label: Text(s.viewCalendar),
                   onPressed: () => widget.onSelectTab(AppTab.calendar),
                 ),
                 ActionChip(
                   avatar: Icon(Icons.checklist_outlined, size: 18, color: festivo.manjalGold),
-                  label: Text('Plan Activities ($doneTasks/$totalTasks)'),
+                  label: Text('${s.planActivities} ($doneTasks/$totalTasks)'),
                   onPressed: () => widget.onSelectTab(AppTab.activities),
                 ),
               ],
             ),
             const SizedBox(height: 24),
             SectionHeader(
-              title: 'Favorite Festivals',
-              subtitle: 'Your bookmarked celebrations',
+              title: s.favoriteFestivals,
+              subtitle: s.favoriteFestivalsSub,
               trailing: Text(
                 '${favorites.length} saved',
                 style: theme.textTheme.labelMedium?.copyWith(
@@ -193,11 +193,11 @@ class _HomeScreenState extends State<HomeScreen> {
               Card(
                 child: ListTile(
                   leading: Icon(Icons.bookmark_border, color: festivo.kungumam),
-                  title: const Text('No favorite festivals yet'),
-                  subtitle: const Text('Tap the bookmark icon on any festival to save it here.'),
+                  title: Text(s.noFavoritesYet),
+                  subtitle: Text(s.noFavoritesHint),
                   trailing: TextButton(
                     onPressed: () => widget.onSelectTab(AppTab.festivals),
-                    child: const Text('Browse'),
+                    child: Text(s.browse),
                   ),
                 ),
               )
@@ -218,11 +218,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             const SizedBox(height: 18),
             SectionHeader(
-              title: 'Featured Celebrations',
-              subtitle: 'Filter highlights by Tamil festival category',
+              title: s.featuredCelebrations,
+              subtitle: s.featuredCelebrationsSub,
               trailing: TextButton(
                 onPressed: () => widget.onSelectTab(AppTab.festivals),
-                child: const Text('See all'),
+                child: Text(s.seeAll),
               ),
             ),
             const SizedBox(height: 10),
@@ -235,7 +235,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 itemBuilder: (context, index) {
                   final category = FestivalRepository.categories[index];
                   return ChoiceChip(
-                    label: Text(category),
+                    label: Text(s.categoryLabel(category)),
                     selected: _featuredCategory == category,
                     onSelected: (_) => setState(() => _featuredCategory = category),
                   );

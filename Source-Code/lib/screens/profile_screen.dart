@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/l10n/app_strings.dart';
 import '../models/reminder_settings.dart';
 import '../models/user_profile.dart';
 import '../providers/festivo_controller.dart';
@@ -59,6 +60,7 @@ class ProfileScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final festivo = theme.extension<FestivoColors>() ?? FestivoColors.light;
+    final s = controller.strings;
 
     final totalTasks = controller.totalTaskCount;
     final completedTasks = controller.totalCompletedCount;
@@ -75,9 +77,9 @@ class ProfileScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.symmetric(vertical: 16),
           children: [
-            const SectionHeader(
-              title: 'Cultural Profile',
-              subtitle: 'Your Tamil festival progress and notification reminders',
+            SectionHeader(
+              title: s.culturalProfile,
+              subtitle: s.culturalProfileSub,
             ),
             const SizedBox(height: 16),
             Card(
@@ -121,6 +123,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             ChecklistProgressCard(
+              title: s.overallProgress,
               completedTasks: completedTasks,
               totalTasks: totalTasks,
               completedFestivals: controller.completedFestivalsCount,
@@ -139,7 +142,7 @@ class ProfileScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Notifications & Reminders',
+                            s.notificationsAndReminders,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -235,7 +238,7 @@ class ProfileScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Custom Reminders',
+                            s.customReminders,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -244,7 +247,7 @@ class ProfileScreen extends StatelessWidget {
                         FilledButton.tonalIcon(
                           onPressed: () => _showAddReminderDialog(context),
                           icon: const Icon(Icons.add_alarm, size: 18),
-                          label: const Text('Add Reminder'),
+                          label: Text(s.addReminder),
                         ),
                       ],
                     ),
@@ -286,17 +289,46 @@ class ProfileScreen extends StatelessWidget {
                       children: [
                         Icon(Icons.tune_outlined, color: festivo.peacockTeal),
                         const SizedBox(width: 8),
-                        Text(
-                          'App Settings',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                        Expanded(
+                          child: Text(
+                            s.appSettings,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Appearance',
+                      s.languageLabel,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<AppLanguage>(
+                        segments: const [
+                          ButtonSegment(
+                            value: AppLanguage.english,
+                            label: Text('English'),
+                          ),
+                          ButtonSegment(
+                            value: AppLanguage.tamil,
+                            label: Text('தமிழ்'),
+                          ),
+                        ],
+                        selected: {controller.appSettings.language},
+                        onSelectionChanged: (selection) => controller.updateAppSettings(
+                          language: selection.first,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      s.appearance,
                       style: theme.textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),

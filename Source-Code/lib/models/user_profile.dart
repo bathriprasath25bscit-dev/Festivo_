@@ -42,3 +42,4 @@ class UserProfile {
         preferredCategory: (map['preferredCategory'] as String?) ?? 'All',
       );
 }
+

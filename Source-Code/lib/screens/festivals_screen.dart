@@ -42,6 +42,7 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final s = widget.controller.strings;
     final festivals = widget.controller.filteredFestivals;
 
     return SafeArea(
@@ -59,15 +60,15 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SectionHeader(
-                          title: 'Tamil Festivals',
-                          subtitle: 'Explore traditions, significance, and guides',
+                          title: s.tamilFestivals,
+                          subtitle: s.tamilFestivalsSub,
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (widget.controller.hasActiveFilters)
                                 TextButton(
                                   onPressed: _clearAll,
-                                  child: const Text('Clear Filters'),
+                                  child: Text(s.clearFilters),
                                 ),
                               Text(
                                 '${festivals.length} shown',
@@ -83,7 +84,7 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                           controller: _searchController,
                           onChanged: widget.controller.setSearchQuery,
                           decoration: InputDecoration(
-                            hintText: 'Search Tamil festivals or months...',
+                            hintText: s.searchHint,
                             prefixIcon: const Icon(Icons.search),
                             suffixIcon: widget.controller.searchQuery.isEmpty
                                 ? null
@@ -114,7 +115,7 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                               final category = FestivalRepository.categories[index];
                               final selected = widget.controller.selectedCategory == category;
                               return ChoiceChip(
-                                label: Text(category),
+                                label: Text(s.categoryLabel(category)),
                                 selected: selected,
                                 onSelected: (_) => widget.controller.setCategory(category),
                               );
@@ -131,7 +132,7 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                             itemBuilder: (context, index) {
                               if (index == 0) {
                                 return FilterChip(
-                                  label: const Text('All Months'),
+                                  label: Text(s.allMonths),
                                   selected: widget.controller.selectedMonth == null,
                                   onSelected: (_) => widget.controller.setMonth(null),
                                 );
@@ -168,14 +169,14 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'No festivals found',
+                              s.noFestivalsFound,
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Try another festival name, month, or category.',
+                              s.noFestivalsHint,
                               textAlign: TextAlign.center,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: colors.onSurfaceVariant,
@@ -189,8 +190,8 @@ class _FestivalsScreenState extends State<FestivalsScreen> {
                                 label: Text(
                                   widget.controller.selectedCategory == 'All' &&
                                           widget.controller.selectedMonth == null
-                                      ? 'Clear Search'
-                                      : 'Clear All Filters',
+                                      ? s.clearSearch
+                                      : s.clearAllFilters,
                                 ),
                               ),
                             ],

@@ -525,4 +525,43 @@ void main() {
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app.themeMode, ThemeMode.dark);
   });
+
+  testWidgets('Language switching translates navigation, labels, and core content to Tamil',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const FestivoApp());
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
+    await tester.pumpAndSettle();
+
+    final tamilBtn = find.text('தமிழ்');
+    await tester.scrollUntilVisible(
+      tamilBtn,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(tamilBtn);
+    await tester.pumpAndSettle();
+
+    // Bottom navigation translates to Tamil
+    expect(find.descendant(of: navBar, matching: find.text('முகப்பு')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('விழாக்கள்')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('நாட்காட்டி')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('செயல்பாடுகள்')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('சுயவிவரம்')), findsOneWidget);
+
+    // Core Home & Festivals content translates to Tamil
+    await tester.tap(find.descendant(of: navBar, matching: find.text('முகப்பு')));
+    await tester.pumpAndSettle();
+    expect(find.text('ஃபெஸ்டிவோ'), findsOneWidget);
+    expect(find.text('விழா கவுண்டவுன்'), findsOneWidget);
+  });
 }

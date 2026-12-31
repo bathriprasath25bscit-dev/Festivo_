@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/l10n/app_strings.dart';
 import '../models/app_settings.dart';
 import '../models/festival.dart';
 import '../models/reminder_settings.dart';
@@ -65,6 +66,7 @@ class FestivoController extends ChangeNotifier {
   List<UserReminder> get userReminders => List.unmodifiable(_userReminders);
   UserProfile get userProfile => _userProfile;
   AppSettings get appSettings => _appSettings;
+  AppStrings get strings => AppStrings.of(_appSettings.language);
   NotificationPermissionStatus get notificationPermission =>
       _notifications.permissionStatus;
 
@@ -121,11 +123,13 @@ class FestivoController extends ChangeNotifier {
     ThemeMode? themeMode,
     bool? showCompletedFestivals,
     bool? showTamilScript,
+    AppLanguage? language,
   }) async {
     _appSettings = _appSettings.copyWith(
       themeMode: themeMode,
       showCompletedFestivals: showCompletedFestivals,
       showTamilScript: showTamilScript,
+      language: language,
     );
     notifyListeners();
     await _profileStorage.saveAppSettings(_appSettings);
