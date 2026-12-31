@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [81d9e5c] - 2026-12-31 13:02:00 IST
+
+- **Progression**: `d7b1b34` --> `3590bae` --> `81d9e5c`
+- **Old Commit Hash**: `d7b1b34`
+- **New Commit Hash**: `81d9e5c`
+- **Timestamp (IST)**: `2026-12-31 13:02:00 IST`
+- **Commit Message**: `feat(calendar): add FestivalCalendarService for monthly and yearly date handling`
+
+### Progression Summary
+Added FestivalCalendarService with leap-year month lengths, Sunday-based weekday offsets, month wrap-around navigation, and per-day/per-month festival grouping.
+Added calendar_service_test.dart covering leap years, January/December boundary wrap-around, and monthly/yearly festival lookups.
+Verified with flutter analyze (0 issues) and flutter test (10/10 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit fulfills the date handling half of Prompt 7 separately from the Calendar UI.
+
+---
+
 ## [d7b1b34] - 2026-12-31 12:57:00 IST
 
 - **Progression**: `c924880` --> `84a7cc2` --> `d7b1b34`
