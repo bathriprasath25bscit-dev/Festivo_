@@ -8,8 +8,12 @@ import '../models/reminder_settings.dart';
 
 /// Persists notification preferences and user-created reminders locally with safe validation.
 class ReminderStorageService {
+  Future<SharedPreferences>? _prefsFuture;
+  Future<SharedPreferences> get _prefs =>
+      _prefsFuture ??= SharedPreferences.getInstance();
+
   Future<ReminderSettings> loadSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _prefs;
     final decoded = FestivoValidators.safeDecodeJsonMap(
       prefs.getString(AppConstants.reminderSettingsStorageKey),
     );
@@ -23,7 +27,7 @@ class ReminderStorageService {
   }
 
   Future<void> saveSettings(ReminderSettings settings) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _prefs;
     await prefs.setString(
       AppConstants.reminderSettingsStorageKey,
       jsonEncode(settings.toMap()),
@@ -31,7 +35,7 @@ class ReminderStorageService {
   }
 
   Future<List<UserReminder>> loadUserReminders() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _prefs;
     final list = FestivoValidators.safeDecodeJsonList(
       prefs.getString(AppConstants.userRemindersStorageKey),
     );
@@ -54,7 +58,7 @@ class ReminderStorageService {
   }
 
   Future<void> saveUserReminders(List<UserReminder> reminders) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _prefs;
     await prefs.setString(
       AppConstants.userRemindersStorageKey,
       jsonEncode(reminders.map((r) => r.toMap()).toList()),

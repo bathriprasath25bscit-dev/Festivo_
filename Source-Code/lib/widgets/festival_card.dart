@@ -29,9 +29,10 @@ class FestivalCard extends StatelessWidget {
     final colors = theme.colorScheme;
     final festivo = theme.extension<FestivoColors>() ?? FestivoColors.light;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    return RepaintBoundary(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,6 +175,7 @@ class FestivalCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -9,8 +9,12 @@ import '../models/user_profile.dart';
 
 /// Persists local user profile and app settings with safe validation.
 class ProfileStorageService {
+  Future<SharedPreferences>? _prefsFuture;
+  Future<SharedPreferences> get _prefs =>
+      _prefsFuture ??= SharedPreferences.getInstance();
+
   Future<UserProfile> loadProfile() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _prefs;
     final decoded = FestivoValidators.safeDecodeJsonMap(
       prefs.getString(AppConstants.userProfileStorageKey),
     );
@@ -23,7 +27,7 @@ class ProfileStorageService {
   }
 
   Future<void> saveProfile(UserProfile profile) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _prefs;
     await prefs.setString(
       AppConstants.userProfileStorageKey,
       jsonEncode(profile.toMap()),
@@ -31,7 +35,7 @@ class ProfileStorageService {
   }
 
   Future<AppSettings> loadAppSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _prefs;
     final decoded = FestivoValidators.safeDecodeJsonMap(
       prefs.getString(AppConstants.appSettingsStorageKey),
     );
@@ -40,7 +44,7 @@ class ProfileStorageService {
   }
 
   Future<void> saveAppSettings(AppSettings settings) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _prefs;
     await prefs.setString(
       AppConstants.appSettingsStorageKey,
       jsonEncode(settings.toMap()),

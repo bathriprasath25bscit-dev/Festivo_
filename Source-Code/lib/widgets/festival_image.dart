@@ -13,17 +13,19 @@ abstract final class FestivalImageCache {
     'assets/images/cultural.png',
   ];
 
-  static Future<void> precacheAll(BuildContext context) async {
-    for (final path in _bundledAssets) {
-      try {
-        await precacheImage(
-          ResizeImage(AssetImage(path), width: 800),
-          context,
-        );
-      } catch (_) {
-        // Ignore precache failures in headless/test environments.
-      }
-    }
+  static Future<void> precacheAll(BuildContext context) {
+    return Future.wait(
+      _bundledAssets.map((path) async {
+        try {
+          await precacheImage(
+            ResizeImage(AssetImage(path), width: 800, height: 360),
+            context,
+          );
+        } catch (_) {
+          // Ignore precache failures in headless/test environments.
+        }
+      }),
+    );
   }
 }
 

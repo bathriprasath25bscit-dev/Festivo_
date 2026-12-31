@@ -52,124 +52,129 @@ class _FestivoAppState extends State<FestivoApp> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
+    return ValueListenableBuilder(
+      valueListenable: _controller.appShellNotifier,
+      builder: (context, shell, _) {
         final s = _controller.strings;
-        final pages = <Widget>[
-          HomeScreen(controller: _controller, onSelectTab: _selectTab),
-          FestivalsScreen(controller: _controller),
-          CalendarScreen(controller: _controller),
-          PlannerScreen(controller: _controller),
-          ProfileScreen(controller: _controller),
-        ];
-
         return MaterialApp(
           title: s.appName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
-          themeMode: _controller.appSettings.themeMode,
+          themeMode: shell.themeMode,
           onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
             settings,
             controller: _controller,
           ),
-          home: LayoutBuilder(
-            builder: (context, constraints) {
-              final isCompact = ResponsiveBreakpoints.isCompact(constraints.maxWidth);
+          home: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              final pages = <Widget>[
+                HomeScreen(controller: _controller, onSelectTab: _selectTab),
+                FestivalsScreen(controller: _controller),
+                CalendarScreen(controller: _controller),
+                PlannerScreen(controller: _controller),
+                ProfileScreen(controller: _controller),
+              ];
 
-              if (isCompact) {
-                return Scaffold(
-                  body: AnimatedSwitcher(
-                    duration: AppSpacing.fastAnimation,
-                    child: IndexedStack(
-                      key: ValueKey('compact-$_selectedIndex'),
-                      index: _selectedIndex,
-                      children: pages,
-                    ),
-                  ),
-                  bottomNavigationBar: NavigationBar(
-                    selectedIndex: _selectedIndex,
-                    onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-                    destinations: [
-                      NavigationDestination(
-                        icon: const Icon(Icons.home_outlined),
-                        selectedIcon: const Icon(Icons.home),
-                        label: s.navHome,
-                      ),
-                      NavigationDestination(
-                        icon: const Icon(Icons.celebration_outlined),
-                        selectedIcon: const Icon(Icons.celebration),
-                        label: s.navFestivals,
-                      ),
-                      NavigationDestination(
-                        icon: const Icon(Icons.calendar_month_outlined),
-                        selectedIcon: const Icon(Icons.calendar_month),
-                        label: s.navCalendar,
-                      ),
-                      NavigationDestination(
-                        icon: const Icon(Icons.checklist_outlined),
-                        selectedIcon: const Icon(Icons.checklist),
-                        label: s.navActivities,
-                      ),
-                      NavigationDestination(
-                        icon: const Icon(Icons.person_outline),
-                        selectedIcon: const Icon(Icons.person),
-                        label: s.navProfile,
-                      ),
-                    ],
-                  ),
-                );
-              }
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  final isCompact = ResponsiveBreakpoints.isCompact(constraints.maxWidth);
 
-              return Scaffold(
-                body: Row(
-                  children: [
-                    NavigationRail(
-                      selectedIndex: _selectedIndex,
-                      onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-                      labelType: NavigationRailLabelType.all,
-                      destinations: [
-                        NavigationRailDestination(
-                          icon: const Icon(Icons.home_outlined),
-                          selectedIcon: const Icon(Icons.home),
-                          label: Text(s.navHome),
-                        ),
-                        NavigationRailDestination(
-                          icon: const Icon(Icons.celebration_outlined),
-                          selectedIcon: const Icon(Icons.celebration),
-                          label: Text(s.navFestivals),
-                        ),
-                        NavigationRailDestination(
-                          icon: const Icon(Icons.calendar_month_outlined),
-                          selectedIcon: const Icon(Icons.calendar_month),
-                          label: Text(s.navCalendar),
-                        ),
-                        NavigationRailDestination(
-                          icon: const Icon(Icons.checklist_outlined),
-                          selectedIcon: const Icon(Icons.checklist),
-                          label: Text(s.navActivities),
-                        ),
-                        NavigationRailDestination(
-                          icon: const Icon(Icons.person_outline),
-                          selectedIcon: const Icon(Icons.person),
-                          label: Text(s.navProfile),
-                        ),
-                      ],
-                    ),
-                    const VerticalDivider(width: 1),
-                    Expanded(
-                      child: AnimatedSwitcher(
+                  if (isCompact) {
+                    return Scaffold(
+                      body: AnimatedSwitcher(
                         duration: AppSpacing.fastAnimation,
                         child: IndexedStack(
-                          key: ValueKey('wide-$_selectedIndex'),
+                          key: ValueKey('compact-$_selectedIndex'),
                           index: _selectedIndex,
                           children: pages,
                         ),
                       ),
+                      bottomNavigationBar: NavigationBar(
+                        selectedIndex: _selectedIndex,
+                        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                        destinations: [
+                          NavigationDestination(
+                            icon: const Icon(Icons.home_outlined),
+                            selectedIcon: const Icon(Icons.home),
+                            label: s.navHome,
+                          ),
+                          NavigationDestination(
+                            icon: const Icon(Icons.celebration_outlined),
+                            selectedIcon: const Icon(Icons.celebration),
+                            label: s.navFestivals,
+                          ),
+                          NavigationDestination(
+                            icon: const Icon(Icons.calendar_month_outlined),
+                            selectedIcon: const Icon(Icons.calendar_month),
+                            label: s.navCalendar,
+                          ),
+                          NavigationDestination(
+                            icon: const Icon(Icons.checklist_outlined),
+                            selectedIcon: const Icon(Icons.checklist),
+                            label: s.navActivities,
+                          ),
+                          NavigationDestination(
+                            icon: const Icon(Icons.person_outline),
+                            selectedIcon: const Icon(Icons.person),
+                            label: s.navProfile,
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  return Scaffold(
+                    body: Row(
+                      children: [
+                        NavigationRail(
+                          selectedIndex: _selectedIndex,
+                          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                          labelType: NavigationRailLabelType.all,
+                          destinations: [
+                            NavigationRailDestination(
+                              icon: const Icon(Icons.home_outlined),
+                              selectedIcon: const Icon(Icons.home),
+                              label: Text(s.navHome),
+                            ),
+                            NavigationRailDestination(
+                              icon: const Icon(Icons.celebration_outlined),
+                              selectedIcon: const Icon(Icons.celebration),
+                              label: Text(s.navFestivals),
+                            ),
+                            NavigationRailDestination(
+                              icon: const Icon(Icons.calendar_month_outlined),
+                              selectedIcon: const Icon(Icons.calendar_month),
+                              label: Text(s.navCalendar),
+                            ),
+                            NavigationRailDestination(
+                              icon: const Icon(Icons.checklist_outlined),
+                              selectedIcon: const Icon(Icons.checklist),
+                              label: Text(s.navActivities),
+                            ),
+                            NavigationRailDestination(
+                              icon: const Icon(Icons.person_outline),
+                              selectedIcon: const Icon(Icons.person),
+                              label: Text(s.navProfile),
+                            ),
+                          ],
+                        ),
+                        const VerticalDivider(width: 1),
+                        Expanded(
+                          child: AnimatedSwitcher(
+                            duration: AppSpacing.fastAnimation,
+                            child: IndexedStack(
+                              key: ValueKey('wide-$_selectedIndex'),
+                              index: _selectedIndex,
+                              children: pages,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                },
               );
             },
           ),

@@ -8,19 +8,23 @@ import '../models/festival.dart';
 
 /// Persists completed checklist task IDs and user-created preparation activities locally.
 class ChecklistStorageService {
+  Future<SharedPreferences>? _prefsFuture;
+  Future<SharedPreferences> get _prefs =>
+      _prefsFuture ??= SharedPreferences.getInstance();
+
   Future<Set<String>> loadCompletedTaskIds() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _prefs;
     final items = prefs.getStringList(AppConstants.checklistStorageKey) ?? const [];
     return items.where((id) => id.trim().isNotEmpty).toSet();
   }
 
   Future<void> saveCompletedTaskIds(Set<String> taskIds) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _prefs;
     await prefs.setStringList(AppConstants.checklistStorageKey, taskIds.toList());
   }
 
   Future<Map<String, List<ChecklistTask>>> loadCustomTasksByFestival() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _prefs;
     final decoded = FestivoValidators.safeDecodeJsonMap(
       prefs.getString(AppConstants.customTasksStorageKey),
     );
@@ -48,7 +52,7 @@ class ChecklistStorageService {
   }
 
   Future<void> saveCustomTasksByFestival(Map<String, List<ChecklistTask>> tasksByFestival) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _prefs;
     final encoded = <String, List<Map<String, Object?>>>{
       for (final entry in tasksByFestival.entries)
         if (entry.value.isNotEmpty)

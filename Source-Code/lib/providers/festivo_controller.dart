@@ -48,6 +48,12 @@ class FestivoController extends ChangeNotifier {
   List<UserReminder> _userReminders = const [];
   UserProfile _userProfile = const UserProfile();
   AppSettings _appSettings = const AppSettings();
+  final ValueNotifier<({ThemeMode themeMode, AppLanguage language})>
+      appShellNotifier = ValueNotifier((
+    themeMode: ThemeMode.system,
+    language: AppLanguage.english,
+  ));
+  List<Festival>? _cachedFilteredFestivals;
   bool _initialized = false;
   String? _errorMessage;
   int _nextTaskSeq = 1;
@@ -78,8 +84,12 @@ class FestivoController extends ChangeNotifier {
       _notifications.permissionStatus;
 
   List<Festival> get filteredFestivals {
+    return _cachedFilteredFestivals ??= _computeFilteredFestivals();
+  }
+
+  List<Festival> _computeFilteredFestivals() {
     final query = _searchQuery.trim().toLowerCase();
-    return allFestivals.where((festival) {
+    return List.unmodifiable(allFestivals.where((festival) {
       final matchesCategory =
           _selectedCategory == 'All' || festival.category == _selectedCategory;
       if (!matchesCategory) return false;
@@ -94,27 +104,42 @@ class FestivoController extends ChangeNotifier {
           festival.tamilMonth.toLowerCase().contains(query) ||
           englishMonth.contains(query) ||
           festival.shortDescription.toLowerCase().contains(query);
-    }).toList();
+    }));
   }
 
   Future<void> init() async {
     if (_initialized) return;
     _errorMessage = null;
     try {
-      _completedTaskIds = await _storage.loadCompletedTaskIds();
-      _customTasksByFestival = await _storage.loadCustomTasksByFestival();
-      _favoriteIds = await _favoritesStorage.loadFavoriteIds();
-      _reminderSettings = await _reminderStorage.loadSettings();
-      _userReminders = await _reminderStorage.loadUserReminders();
-      _userProfile = await _profileStorage.loadProfile();
-      _appSettings = await _profileStorage.loadAppSettings();
+      await Future.wait([
+        _storage.loadCompletedTaskIds().then((v) => _completedTaskIds = v),
+        _storage.loadCustomTasksByFestival().then((v) => _customTasksByFestival = v),
+        _favoritesStorage.loadFavoriteIds().then((v) => _favoriteIds = v),
+        _reminderStorage.loadSettings().then((v) => _reminderSettings = v),
+        _reminderStorage.loadUserReminders().then((v) => _userReminders = v),
+        _profileStorage.loadProfile().then((v) => _userProfile = v),
+        _profileStorage.loadAppSettings().then((v) {
+          _appSettings = v;
+          appShellNotifier.value = (
+            themeMode: v.themeMode,
+            language: v.language,
+          );
+        }),
+        _notifications.initialize(),
+      ]);
     } catch (_) {
       // Keep bundled festival data and in-memory defaults accessible offline even if storage fails.
       _errorMessage = 'Some saved preferences could not be loaded. Using offline defaults.';
+      await _notifications.initialize();
     }
-    await _notifications.initialize();
     _initialized = true;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    appShellNotifier.dispose();
+    super.dispose();
   }
 
   Future<void> retryInit() async {
@@ -152,6 +177,10 @@ class FestivoController extends ChangeNotifier {
       showCompletedFestivals: showCompletedFestivals,
       showTamilScript: showTamilScript,
       language: language,
+    );
+    appShellNotifier.value = (
+      themeMode: _appSettings.themeMode,
+      language: _appSettings.language,
     );
     notifyListeners();
     await _profileStorage.saveAppSettings(_appSettings);
@@ -267,18 +296,21 @@ class FestivoController extends ChangeNotifier {
   void setCategory(String category) {
     if (_selectedCategory == category) return;
     _selectedCategory = category;
+    _cachedFilteredFestivals = null;
     notifyListeners();
   }
 
   void setMonth(int? month) {
     if (_selectedMonth == month) return;
     _selectedMonth = month;
+    _cachedFilteredFestivals = null;
     notifyListeners();
   }
 
   void setSearchQuery(String query) {
     if (_searchQuery == query) return;
     _searchQuery = query;
+    _cachedFilteredFestivals = null;
     notifyListeners();
   }
 
@@ -291,6 +323,7 @@ class FestivoController extends ChangeNotifier {
     _selectedCategory = 'All';
     _selectedMonth = null;
     _searchQuery = '';
+    _cachedFilteredFestivals = null;
     notifyListeners();
   }
 
