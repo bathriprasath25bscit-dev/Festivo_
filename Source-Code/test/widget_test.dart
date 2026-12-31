@@ -6,6 +6,7 @@ import 'package:festivo/app.dart';
 import 'package:festivo/providers/festivo_controller.dart';
 import 'package:festivo/routes/app_routes.dart';
 import 'package:festivo/services/festival_repository.dart';
+import 'package:festivo/widgets/festival_card.dart';
 
 void main() {
   testWidgets('Bottom navigation switches across all 5 tabs and wide rail', (tester) async {
@@ -120,5 +121,50 @@ void main() {
     await tester.tap(harvestChip);
     await tester.pumpAndSettle();
     expect(find.text('Thai Pongal'), findsWidgets);
+  });
+
+  testWidgets('Festivals explorer searches, filters, and opens detailed information page',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const FestivoApp());
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Festivals')));
+    await tester.pumpAndSettle();
+
+    // Search for Deepavali
+    await tester.enterText(find.byType(TextField), 'Deepavali');
+    await tester.pumpAndSettle();
+    expect(find.text('1 shown'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(FestivalCard), matching: find.text('Deepavali')),
+      findsOneWidget,
+    );
+
+    // Clear search
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('10 shown'), findsOneWidget);
+
+    // Open Pongal detail page and toggle a checklist task
+    await tester.tap(find.text('Thai Pongal').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('4 days'), findsOneWidget);
+    expect(find.text('Planning Checklist (0/4 completed)'), findsOneWidget);
+
+    final taskFinder = find.text('Buy fresh sugarcane stalks and turmeric');
+    await tester.ensureVisible(taskFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(taskFinder);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Planning Checklist (1/4 completed)'), findsOneWidget);
   });
 }
