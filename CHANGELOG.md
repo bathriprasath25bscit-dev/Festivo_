@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c02040d] - 2026-12-31 15:48:00 IST
+
+- **Progression**: `393b161` --> `943f378` --> `c02040d`
+- **Old Commit Hash**: `393b161`
+- **New Commit Hash**: `c02040d`
+- **Timestamp (IST)**: `2026-12-31 15:48:00 IST`
+- **Commit Message**: `docs(readme): add complete Festivo documentation, technical flow, setup, and APK guide`
+
+### Progression Summary
+Replaced the template root README.md with complete documentation for Festivo (com.bathri.festivo).
+Documented end users, all implemented features, startup/state/UI technical flow, verified technologies and packages, project structure, local setup commands, and release APK build & ADB/manual installation instructions.
+Committed documentation cleanly to main.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit fulfills Prompt 24 by delivering complete project documentation in README.md.
+
+---
+
 ## [393b161] - 2026-12-31 15:42:00 IST
 
 - **Progression**: `9737b75` --> `758eb20` --> `393b161`
