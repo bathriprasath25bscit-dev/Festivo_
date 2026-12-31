@@ -167,4 +167,44 @@ void main() {
 
     expect(find.text('Planning Checklist (1/4 completed)'), findsOneWidget);
   });
+
+  testWidgets('Calendar supports monthly navigation, year selection, and yearly overview',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const FestivoApp());
+    await tester.pumpAndSettle();
+
+    final navBar = find.byType(NavigationBar);
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Calendar')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Monthly'), findsOneWidget);
+    expect(find.text('Yearly'), findsOneWidget);
+
+    // Select year 2028
+    await tester.tap(find.byType(DropdownButton<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2028').last);
+    await tester.pumpAndSettle();
+
+    // Switch to Yearly view and tap April to jump to April 2028 in Monthly view
+    await tester.tap(find.text('Yearly'));
+    await tester.pumpAndSettle();
+    expect(find.text('April'), findsOneWidget);
+
+    await tester.tap(find.text('April'));
+    await tester.pumpAndSettle();
+    expect(find.text('April 2028'), findsOneWidget);
+    expect(find.text('Tamil Puthandu'), findsOneWidget);
+
+    // Navigate to Next month (May 2028)
+    await tester.tap(find.byTooltip('Next month'));
+    await tester.pumpAndSettle();
+    expect(find.text('May 2028'), findsOneWidget);
+  });
 }
