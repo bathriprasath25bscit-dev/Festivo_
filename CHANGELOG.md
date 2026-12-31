@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0954c8d] - 2026-12-31 15:10:00 IST
+
+- **Progression**: `410c0d8` --> `d75c3e6` --> `0954c8d`
+- **Old Commit Hash**: `410c0d8`
+- **New Commit Hash**: `0954c8d`
+- **Timestamp (IST)**: `2026-12-31 15:10:00 IST`
+- **Commit Message**: `feat(share): add native sharing for festival details, dates, and guides`
+
+### Progression Summary
+Added share_plus dependency and created FestivalShareService (with SharePlusBackend and localized English/Tamil summary formatting) in festival_share_service.dart.
+Wired shareFestival() into FestivoController, FestivalDetailScreen's SliverAppBar, and FestivalCard across HomeScreen and FestivalsScreen.
+Added unit and widget tests in share_service_test.dart verifying formatted share text and native share invocation (flutter analyze: 0 issues, 36/36 tests passing).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__11-00-00.log (2.2 KB) covers Prompts 1–5; the newest 1-byte log 2026-12-31__12-03-04.log records no additional keystrokes.
+This commit fulfills Prompt 18 by implementing native sharing for festivals information, dates, and celebration details.
+
+---
+
 ## [410c0d8] - 2026-12-31 15:05:00 IST
 
 - **Progression**: `824b553` --> `9488bdf` --> `410c0d8`
